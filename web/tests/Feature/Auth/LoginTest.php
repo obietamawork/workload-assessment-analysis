@@ -92,6 +92,16 @@ class LoginTest extends TestCase
         $this->assertDatabaseHas('audit_logs', ['event' => 'login.locked']);
     }
 
+    public function test_login_posts_are_capped_per_ip_even_with_different_emails(): void
+    {
+        for ($i = 1; $i <= 20; $i++) {
+            $this->post('/login', ['email' => "orang{$i}@ptabc.test", 'password' => 'salah'])->assertStatus(302);
+        }
+
+        $this->post('/login', ['email' => 'orang21@ptabc.test', 'password' => 'salah'])->assertStatus(429);
+        $this->assertSame(20, DB::table('audit_logs')->count());
+    }
+
     public function test_very_long_email_gets_a_validation_message(): void
     {
         $this->post('/login', ['email' => str_repeat('a', 300).'@ptabc.test', 'password' => 'x'])
