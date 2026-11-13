@@ -117,7 +117,12 @@
     </table>
 
     <div class="page-break"></div>
-    <h2>Lampiran: semua aktivitas</h2>
+    <h2>Lampiran: daftar aktivitas</h2>
+    @if ($activities->count() < $activityTotal)
+        <p class="muted">Lampiran menampilkan {{ $activities->count() }} dari {{ $activityTotal }} aktivitas (urut kode) supaya PDF tetap ringan. Daftar lengkap ada di export Excel dan results.json.</p>
+    @else
+        <p class="muted">Semua {{ $activityTotal }} aktivitas.</p>
+    @endif
     <table>
         <tr><th>Kode</th><th>Aktivitas</th><th>Karyawan</th><th>Grup</th><th>Level</th><th class="num">FTE</th><th class="num">Hemat FTE</th></tr>
         @foreach ($activities as $activity)

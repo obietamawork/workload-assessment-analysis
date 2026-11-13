@@ -175,6 +175,18 @@ class WorkloadSheetValidator
      */
     private function cellError(int $rowNumber, string $column, string $value): ?string
     {
+        // ID dipakai di alamat halaman (/activities/ACT-0001); garis miring, spasi, atau
+        // karakter lain akan merusak link, jadi hanya karakter aman yang diterima.
+        if ($column === 'activity_id' || $column === 'employee_id') {
+            if (preg_match('/^[A-Za-z0-9][A-Za-z0-9._-]{0,49}$/', $value)) {
+                return null;
+            }
+            $example = $column === 'activity_id' ? 'ACT-0001' : 'EMP-001';
+
+            return "Baris {$rowNumber}: kolom {$column} hanya boleh berisi huruf, angka, titik, garis bawah, atau tanda minus, "
+                ."maksimal 50 karakter (contoh: {$example}).";
+        }
+
         if (isset(self::TEXT_LIMITS[$column])) {
             $max = self::TEXT_LIMITS[$column];
 

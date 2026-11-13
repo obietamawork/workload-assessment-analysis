@@ -95,15 +95,16 @@ if (panel) {
     const poll = async () => {
         try {
             const response = await fetch(url, { headers: { Accept: 'application/json' }, credentials: 'same-origin' });
-            const isJson = (response.headers.get('Content-Type') || '').includes('application/json');
 
-            // Sesi habis: server mengalihkan ke halaman login (HTML). Muat ulang supaya pengguna melihatnya.
-            if (response.redirected || !isJson) {
+            // Sesi habis (401/419, atau dialihkan ke halaman login): muat ulang supaya pengguna diarahkan login.
+            if (response.redirected || response.status === 401 || response.status === 419) {
                 window.location.reload();
                 return;
             }
 
-            if (response.ok) {
+            const isJson = (response.headers.get('Content-Type') || '').includes('application/json');
+
+            if (response.ok && isJson) {
                 const state = await response.json();
                 render(state);
 
