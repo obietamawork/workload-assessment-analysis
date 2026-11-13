@@ -14,7 +14,7 @@
             <nav class="flex items-center gap-4 text-sm text-slate-700">
                 <a href="{{ route('dashboard') }}" class="hover:text-slate-900">Dashboard</a>
                 <a href="{{ route('import.create') }}" class="hover:text-slate-900">Impor</a>
-                <a href="{{ url('/activities') }}" class="hover:text-slate-900">Aktivitas</a>
+                <a href="{{ route('activities.index') }}" class="hover:text-slate-900">Aktivitas</a>
             </nav>
             <div class="flex items-center gap-4 text-sm">
                 <span class="text-slate-600">{{ auth()->user()?->name }}</span>

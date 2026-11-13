@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\ActivityController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\ImportController;
@@ -15,6 +16,7 @@ Route::middleware('guest')->group(function () {
 
 Route::middleware('auth')->group(function () {
     Route::get('/', DashboardController::class)->name('dashboard');
+    Route::get('/activities', [ActivityController::class, 'index'])->name('activities.index');
     Route::get('/import', [ImportController::class, 'create'])->name('import.create');
     Route::post('/import', [ImportController::class, 'store'])->middleware('throttle:10,1')->name('import.store');
     Route::post('/import/sample', [ImportController::class, 'storeSample'])->middleware('throttle:10,1')->name('import.sample');

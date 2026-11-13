@@ -27,7 +27,7 @@
         </dl>
 
         <div class="mt-6 flex gap-3 text-sm">
-            <a href="{{ url('/activities') }}" class="rounded-md bg-slate-900 px-4 py-2 font-medium text-white hover:bg-slate-700">Lihat aktivitas</a>
+            <a href="{{ route('activities.index') }}" class="rounded-md bg-slate-900 px-4 py-2 font-medium text-white hover:bg-slate-700">Lihat aktivitas</a>
             <a href="{{ route('import.create') }}" class="rounded-md border border-slate-300 px-4 py-2 hover:bg-slate-100">Impor Excel</a>
         </div>
     @endif
