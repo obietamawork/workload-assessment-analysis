@@ -40,10 +40,10 @@ Akun demo hanya dibuat di lingkungan lokal (`APP_ENV=local`).
 
 **Langkah mencoba dari nol sampai hasil AI:**
 
-1. **Impor:** klik **Pakai dataset contoh** (60 aktivitas, 20 karyawan, 4 departemen).
+1. **Impor:** buka menu **Impor data**, lalu klik **Pakai dataset contoh** (60 aktivitas, 20 karyawan, 4 departemen).
 2. **Dashboard:** klik **Jalankan analisis AI**. Progres diperbarui otomatis sampai "Selesai".
 3. Lihat hasil di **Aktivitas**, **Grup**, **Departemen**, dan **Karyawan**.
-4. Unduh `results.json`, Excel, dan PDF dari menu **Export**.
+4. Unduh `results.json`, Excel, dan PDF dari menu **Export laporan**.
 
 **Hasil AI tanpa API key.** Jawaban AI dari run asli (model `deepseek/deepseek-v4.1-flash-1017`, 13 November 2026) disertakan sebagai snapshot cache di `web/database/data/ai-cache-snapshot.json` dan dimuat oleh seeder. Setelah dataset contoh diimpor, tombol analisis mengambil semua jawaban dari cache: 0 panggilan API, tanpa biaya, dan tanpa key. Ini sekaligus menunjukkan cache bekerja.
 
@@ -183,7 +183,7 @@ Empat grup kembar yang dipecah AI punya solusi otomasi yang berbeda, dan itu ses
 - **Format persis seperti soal:** `{"activities": [...]}`, dengan field `activity_id`, `automation_level`, `reason`, `recommendation`, `group_id`, `fte`, `estimated_fte_saving`, dan `status`.
 - **Isi:** semua aktivitas, diurutkan menurut `activity_id`. `fte` dan `estimated_fte_saving` berupa angka yang dihitung program dan dibulatkan 4 desimal.
 - **Aktivitas yang belum berhasil dianalisis** (`failed` atau `pending`): field hasil AI dan `estimated_fte_saving` bernilai `null`. `group_id` tetap terisi kalau grouping sudah berhasil.
-- **Cara membuat:** lewat tombol di menu **Export**, atau perintah `docker compose exec app php artisan workload:export-results`. Salinannya disimpan di `web/storage/app/private/exports/results.json`. File ini selalu dibuat aplikasi, tidak pernah ditulis manual.
+- **Cara membuat:** lewat tombol di menu **Export laporan**, atau perintah `docker compose exec app php artisan workload:export-results`. Salinannya disimpan di `web/storage/app/private/exports/results.json`. File ini selalu dibuat aplikasi, tidak pernah ditulis manual.
 
 ## Export Excel dan PDF
 
