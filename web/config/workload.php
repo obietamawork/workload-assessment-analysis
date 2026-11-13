@@ -24,6 +24,15 @@ return [
     ],
 
     /*
+    | Export. Lampiran aktivitas di PDF dibatasi supaya pembuat PDF tidak kehabisan memori
+    | pada dataset besar (2000 baris). Daftar lengkap selalu ada di export Excel dan results.json.
+    */
+
+    'export' => [
+        'pdf_max_activities' => 300,
+    ],
+
+    /*
     | Batas unggahan berkas Excel.
     */
 

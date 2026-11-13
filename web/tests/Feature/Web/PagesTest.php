@@ -5,10 +5,12 @@ namespace Tests\Feature\Web;
 use App\Enums\AuditEvent;
 use App\Enums\ImportSource;
 use App\Models\Activity;
+use App\Models\Conclusion;
 use App\Models\Department;
 use App\Models\User;
 use App\Services\AuditLogger;
 use App\Services\Import\WorkloadImporter;
+use App\Services\Reporting\WorkloadReport;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Sleep;
@@ -129,6 +131,44 @@ class PagesTest extends TestCase
             ->assertSee('data-chart', false)
             ->assertSee('Finance')
             ->assertSee('4.19');
+    }
+
+    public function test_ai_and_excel_text_is_escaped_on_every_page(): void
+    {
+        $script = '<script>alert(7)</script>';
+        $activity = $this->act0001();
+        $activity->group->update(['name' => "Grup {$script}"]);
+        $activity->employee->update(['name' => "Fajar {$script}"]);
+        Conclusion::where('scope_key', 'employee:'.$activity->employee_id)->sole()->update([
+            'summary' => "Ringkasan {$script} yang cukup panjang untuk uji tampilan halaman karyawan.",
+            'priorities' => [['code' => 'ACT-0001', 'reason' => "Alasan {$script}"]],
+        ]);
+
+        foreach ([
+            route('dashboard'),
+            route('activities.index'),
+            route('activities.show', 'ACT-0001'),
+            route('groups.index'),
+            route('groups.show', $activity->group->code),
+            route('departments.show', $activity->employee->department_id),
+            route('employees.index'),
+            route('employees.show', $activity->employee->employee_code),
+        ] as $url) {
+            $this->actingAs($this->user)->get($url)->assertOk()->assertDontSee($script, false);
+        }
+    }
+
+    public function test_dashboard_chart_data_matches_the_program_numbers(): void
+    {
+        $html = $this->actingAs($this->user)->get(route('dashboard'))->assertOk()->getContent();
+
+        preg_match('/<canvas data-chart="([^"]+)"/', $html, $match);
+        $chart = json_decode(html_entity_decode($match[1]), true, flags: JSON_THROW_ON_ERROR);
+        $departments = app(WorkloadReport::class)->departments();
+
+        $this->assertSame($departments->pluck('name')->all(), $chart['labels']);
+        $this->assertSame($departments->map(fn (array $d) => round($d['fte'], 4))->all(), $chart['datasets'][0]['data']);
+        $this->assertSame($departments->map(fn (array $d) => round($d['saving'], 4))->all(), $chart['datasets'][1]['data']);
     }
 
     public function test_failed_activities_do_not_show_a_level(): void

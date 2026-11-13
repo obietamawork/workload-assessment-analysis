@@ -205,4 +205,24 @@ class WorkloadSheetValidatorTest extends TestCase
         $this->assertTrue($result->isValid(), implode(' | ', $result->errors));
         $this->assertSame(Frequency::Daily, $result->rows[0]->frequency);
     }
+
+    public function test_ids_that_would_break_links_are_rejected(): void
+    {
+        // ID dipakai di alamat halaman (/activities/ACT-0001); garis miring atau spasi akan merusak link.
+        $result = $this->validate(SheetRows::sheet(
+            SheetRows::row(['activity_id' => 'ACT/2026/001']),
+            SheetRows::row(['activity_id' => 'ACT-0002', 'employee_id' => 'EMP 002', 'employee_name' => 'Fitri']),
+        ));
+
+        $this->assertFalse($result->isValid());
+        $this->assertStringContainsString('Baris 2: kolom activity_id hanya boleh berisi huruf, angka', implode(' | ', $result->errors));
+        $this->assertStringContainsString('Baris 3: kolom employee_id hanya boleh berisi huruf, angka', implode(' | ', $result->errors));
+    }
+
+    public function test_ordinary_ids_are_accepted(): void
+    {
+        $result = $this->validate(SheetRows::sheet(SheetRows::row(['activity_id' => 'FIN_2026.001-A', 'employee_id' => 'EMP-001'])));
+
+        $this->assertTrue($result->isValid(), implode(' | ', $result->errors));
+    }
 }
