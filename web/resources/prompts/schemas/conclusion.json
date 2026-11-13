@@ -1,0 +1,20 @@
+{
+    "type": "object",
+    "properties": {
+        "summary": { "type": "string" },
+        "priorities": {
+            "type": "array",
+            "items": {
+                "type": "object",
+                "properties": {
+                    "code": { "type": "string" },
+                    "reason": { "type": "string" }
+                },
+                "required": ["code", "reason"],
+                "additionalProperties": false
+            }
+        }
+    },
+    "required": ["summary", "priorities"],
+    "additionalProperties": false
+}

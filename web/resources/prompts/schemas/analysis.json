@@ -1,0 +1,21 @@
+{
+    "type": "object",
+    "properties": {
+        "assessments": {
+            "type": "array",
+            "items": {
+                "type": "object",
+                "properties": {
+                    "activity_code": { "type": "string" },
+                    "automation_level": { "type": "string", "enum": ["high", "medium", "low"] },
+                    "reason": { "type": "string" },
+                    "recommendation": { "type": "string" }
+                },
+                "required": ["activity_code", "automation_level", "reason", "recommendation"],
+                "additionalProperties": false
+            }
+        }
+    },
+    "required": ["assessments"],
+    "additionalProperties": false
+}

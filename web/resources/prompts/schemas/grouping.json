@@ -1,0 +1,21 @@
+{
+    "type": "object",
+    "properties": {
+        "groups": {
+            "type": "array",
+            "items": {
+                "type": "object",
+                "properties": {
+                    "code": { "type": "string" },
+                    "name": { "type": "string" },
+                    "description": { "type": "string" },
+                    "activity_codes": { "type": "array", "items": { "type": "string" } }
+                },
+                "required": ["code", "name", "description", "activity_codes"],
+                "additionalProperties": false
+            }
+        }
+    },
+    "required": ["groups"],
+    "additionalProperties": false
+}
