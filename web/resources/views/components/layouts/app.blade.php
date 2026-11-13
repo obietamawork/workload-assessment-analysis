@@ -11,6 +11,11 @@
     <header class="border-b border-slate-200 bg-white">
         <div class="mx-auto flex max-w-6xl items-center justify-between px-4 py-3">
             <a href="{{ route('dashboard') }}" class="font-semibold text-slate-900">{{ config('app.name') }}</a>
+            <nav class="flex items-center gap-4 text-sm text-slate-700">
+                <a href="{{ route('dashboard') }}" class="hover:text-slate-900">Dashboard</a>
+                <a href="{{ route('import.create') }}" class="hover:text-slate-900">Impor</a>
+                <a href="{{ url('/activities') }}" class="hover:text-slate-900">Aktivitas</a>
+            </nav>
             <div class="flex items-center gap-4 text-sm">
                 <span class="text-slate-600">{{ auth()->user()?->name }}</span>
                 <form method="POST" action="{{ route('logout') }}">
