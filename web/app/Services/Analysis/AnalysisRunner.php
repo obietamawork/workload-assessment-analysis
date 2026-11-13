@@ -35,6 +35,16 @@ use Throwable;
  */
 class AnalysisRunner
 {
+    /**
+     * Pemutus: setelah sekian langkah gagal berturut-turut (atau satu gagal permanen),
+     * sisa langkah dihentikan supaya pengguna tidak menunggu lama saat layanan AI bermasalah.
+     */
+    private const MAX_CONSECUTIVE_FAILURES = 3;
+
+    private int $consecutiveFailures = 0;
+
+    private ?string $haltReason = null;
+
     public function __construct(
         private readonly AiGateway $gateway,
         private readonly GroupingValidator $groupingValidator,
@@ -46,6 +56,9 @@ class AnalysisRunner
 
     public function run(AnalysisRun $run): AnalysisRun
     {
+        $this->consecutiveFailures = 0;
+        $this->haltReason = null;
+
         // Penghitung diisi eksplisit: nilai bawaan kolom di database tidak ikut terbaca
         // ke objek yang baru dibuat, jadi tanpa ini failed_steps bernilai null, bukan 0.
         $run->update([
@@ -94,6 +107,14 @@ class AnalysisRunner
 
         $anySuccess = ActivityAnalysis::where('status', AnalysisStatus::Success)->exists();
 
+        if ($this->haltReason !== null) {
+            return $this->finish(
+                $run,
+                $anySuccess ? RunStatus::Partial : RunStatus::Failed,
+                'Analisis dihentikan lebih awal karena layanan AI bermasalah. '.$this->haltReason.' Coba lagi nanti; hasil yang sudah berhasil tersimpan di cache.',
+            );
+        }
+
         return $this->finish(
             $run,
             $anySuccess ? RunStatus::Partial : RunStatus::Failed,
@@ -139,6 +160,14 @@ class AnalysisRunner
 
         foreach ($groups as $group) {
             $members = $group->activities;
+
+            if ($this->haltReason !== null) {
+                $this->mark($members, AnalysisStatus::Failed, 'Tidak diproses karena analisis dihentikan: layanan AI sedang bermasalah.');
+                $run->increment('done_steps');
+
+                continue;
+            }
+
             $codes = $members->pluck('activity_code')->all();
             $this->mark($members, AnalysisStatus::Processing);
 
@@ -152,9 +181,9 @@ class AnalysisRunner
                 );
                 $this->countCall($run, $result);
                 $this->saveAssessments($members, $result);
+                $this->consecutiveFailures = 0;
             } catch (AiCallFailedException $e) {
-                $run->increment('api_calls', $e->apiCalls);
-                $run->increment('failed_steps');
+                $this->recordFailure($run, $e);
                 $this->mark($members, AnalysisStatus::Failed, $e->getMessage());
             }
 
@@ -168,8 +197,9 @@ class AnalysisRunner
         $prompt = Prompt::load('conclusion');
 
         foreach ($this->facts->all() as $scope) {
-            // Kesimpulan hanya ditulis kalau semua aktivitas di lingkup itu sudah berhasil dinilai.
-            if ($scope->complete) {
+            // Kesimpulan hanya ditulis kalau semua aktivitas di lingkup itu sudah berhasil dinilai,
+            // dan tidak dicoba sama sekali kalau analisis sudah dihentikan pemutus.
+            if ($scope->complete && $this->haltReason === null) {
                 try {
                     $result = $this->gateway->request(
                         $prompt,
@@ -178,9 +208,9 @@ class AnalysisRunner
                     );
                     $this->countCall($run, $result);
                     $this->saveConclusion($scope, $result);
+                    $this->consecutiveFailures = 0;
                 } catch (AiCallFailedException $e) {
-                    $run->increment('api_calls', $e->apiCalls);
-                    $run->increment('failed_steps');
+                    $this->recordFailure($run, $e);
                 }
             }
 
@@ -243,6 +273,19 @@ class AnalysisRunner
             'prompt_version' => $result->promptVersion,
             'generated_at' => now(),
         ]);
+    }
+
+    private function recordFailure(AnalysisRun $run, AiCallFailedException $e): void
+    {
+        $run->increment('api_calls', $e->apiCalls);
+        $run->increment('failed_steps');
+        $this->consecutiveFailures++;
+
+        if ($e->permanent) {
+            $this->haltReason = $e->getMessage();
+        } elseif ($this->consecutiveFailures >= self::MAX_CONSECUTIVE_FAILURES) {
+            $this->haltReason = 'Layanan AI gagal '.self::MAX_CONSECUTIVE_FAILURES.' langkah berturut-turut. '.$e->getMessage();
+        }
     }
 
     private function countCall(AnalysisRun $run, AiResult $result): void

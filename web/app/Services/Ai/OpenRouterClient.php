@@ -65,7 +65,8 @@ class OpenRouterClient
     /** @return array<string, mixed> */
     private function payload(Prompt $prompt, array $data, ?array $hints, ?array $retry): array
     {
-        // JSON_HEX_TAG mengubah < dan > menjadi < dan >, jadi teks dari Excel
+        // JSON_HEX_TAG menulis tanda < dan > sebagai kode escape unicode (u003C dan u003E, diawali
+        // garis miring terbalik), jadi teks dari Excel
         // tidak bisa "menutup" blok <data> lalu menyelipkan instruksi palsu.
         $dataJson = json_encode(
             array_merge($data, $hints ?? []),
@@ -114,7 +115,7 @@ class OpenRouterClient
         }
 
         if ($status >= 400) {
-            throw new AiPermanentException($this->permanentMessage($status));
+            throw new AiPermanentException($this->permanentMessage($status), affectsAllCalls: $this->affectsAllCalls($status));
         }
 
         // OpenRouter kadang menjawab 200 tetapi berisi objek error dari penyedia.
@@ -125,13 +126,22 @@ class OpenRouterClient
                 throw new AiTransientException("Penyedia AI mengalami gangguan sementara (kode {$code}).");
             }
 
-            throw new AiPermanentException($this->permanentMessage($code));
+            throw new AiPermanentException($this->permanentMessage($code), affectsAllCalls: $this->affectsAllCalls($code));
         }
     }
 
     private function isTransient(int $status): bool
     {
         return $status === 408 || $status === 429 || $status >= 500;
+    }
+
+    /**
+     * Key salah, kredit habis, atau model tidak ada membuat semua panggilan berikutnya gagal juga.
+     * Penolakan lain (misalnya moderasi) bisa jadi hanya karena isi permintaan ini.
+     */
+    private function affectsAllCalls(int $status): bool
+    {
+        return in_array($status, [401, 402, 404], true);
     }
 
     private function permanentMessage(int $status): string

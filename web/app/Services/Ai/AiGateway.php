@@ -70,7 +70,7 @@ class AiGateway
 
                 continue;
             } catch (AiPermanentException $e) {
-                throw new AiCallFailedException($e->getMessage(), $apiCalls + ($e->requestSent ? 1 : 0));
+                throw new AiCallFailedException($e->getMessage(), $apiCalls + ($e->requestSent ? 1 : 0), permanent: $e->affectsAllCalls);
             } catch (AiInvalidResponseException $e) {
                 $apiCalls++;
                 $errors = [$e->getMessage()];
