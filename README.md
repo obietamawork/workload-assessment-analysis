@@ -30,7 +30,7 @@ docker compose run --rm node run build
 docker compose up -d app worker
 ```
 
-Buka http://localhost:8000 dan masuk dengan akun demo:
+Tunggu beberapa detik sampai server siap, lalu buka http://localhost:8000 dan masuk dengan akun demo:
 
 | Email | Password |
 |---|---|
@@ -73,7 +73,7 @@ Akun demo hanya dibuat di lingkungan lokal (`APP_ENV=local`).
 | 5. Dashboard | Total FTE, potensi penghematan, grafik perbandingan departemen, sebaran level, grup prioritas, dan detail aktivitas. |
 | 6. Grouping | Halaman **Grup**: aktivitas serupa lintas karyawan dan departemen, beserta total FTE, penghematan, dan tanda konsistensi level. |
 | 7. Export | `results.json`, laporan Excel (4 sheet), dan laporan PDF. |
-| Nilai plus: Flutter | API v1 hanya-baca dengan token Sanctum. Lihat [API](#api-untuk-aplikasi-flutter). |
+| Nilai plus: Flutter | Aplikasi Android di folder `mobile/` (lihat [`mobile/README.md`](mobile/README.md)), memakai API v1 hanya-baca dengan token Sanctum. Lihat [API](#api-untuk-aplikasi-flutter). |
 
 ERD database ada di [`docs/erd/erd.png`](docs/erd/erd.png). Sumber Mermaid-nya ada di `docs/erd/erd.mmd`.
 
