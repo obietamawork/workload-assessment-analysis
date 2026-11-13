@@ -9,7 +9,9 @@ RUN apt-get update \
 COPY --from=composer:2 /usr/bin/composer /usr/bin/composer
 COPY docker/php/php.ini /usr/local/etc/php/conf.d/zz-app.ini
 COPY docker/php/entrypoint.sh /usr/local/bin/entrypoint.sh
-RUN sed -i 's/\r$//' /usr/local/bin/entrypoint.sh && chmod +x /usr/local/bin/entrypoint.sh
+COPY docker/php/serve.sh /usr/local/bin/serve.sh
+RUN sed -i 's/\r$//' /usr/local/bin/entrypoint.sh /usr/local/bin/serve.sh \
+ && chmod +x /usr/local/bin/entrypoint.sh /usr/local/bin/serve.sh
 
 RUN groupadd --gid 1000 app \
  && useradd --uid 1000 --gid app --create-home app \
@@ -21,4 +23,5 @@ WORKDIR /var/www/html
 ENV COMPOSER_HOME=/home/app/.composer
 EXPOSE 8000
 ENTRYPOINT ["entrypoint.sh"]
-CMD ["php", "artisan", "serve", "--host=0.0.0.0", "--port=8000"]
+# Server web cepat untuk kode yang di-mount (lihat penjelasan di docker/php/serve.sh).
+CMD ["serve.sh"]

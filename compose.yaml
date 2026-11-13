@@ -7,10 +7,14 @@ services:
     volumes:
       - ./web:/var/www/html
       - sqlite-data:/var/www/data
+    # Port juga dibuka di IPv6 loopback: browser di Windows mencoba "localhost" lewat IPv6 dulu,
+    # dan tanpa baris kedua setiap sambungan tertunda sekitar 200 ms sebelum pindah ke IPv4.
     ports:
       - "${APP_BIND:-127.0.0.1}:8000:8000"
+      - "[::1]:8000:8000"
     environment:
       PHP_CLI_SERVER_WORKERS: "4"
+    # Setelah mengubah kode PHP, view, atau .env: docker compose restart app worker
     restart: unless-stopped
 
   # Menjalankan analisis AI di belakang layar, supaya website tetap bisa dipakai.
