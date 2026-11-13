@@ -49,14 +49,13 @@
                 <div class="mt-6">
                     <x-split-bar :fte="$totals['fte']" :saving="$totals['saving']" size="lg" />
                     <dl class="mt-3 flex flex-wrap gap-x-8 gap-y-2 text-sm tabular-nums">
+                        {{-- Kotak warna ada di dalam dt: di dalam dl, sebuah div hanya boleh berisi dt dan dd. --}}
                         <div class="flex items-center gap-2">
-                            <span class="h-3 w-3 rounded-sm bg-beban" aria-hidden="true"></span>
-                            <dt class="text-ink-soft">Tetap dikerjakan orang</dt>
+                            <dt class="flex items-center gap-2 text-ink-soft"><span class="h-3 w-3 rounded-sm bg-beban" aria-hidden="true"></span>Tetap dikerjakan orang</dt>
                             <dd class="font-semibold text-ink">{{ $fmt($totals['fte'] - $totals['saving']) }} FTE</dd>
                         </div>
                         <div class="flex items-center gap-2">
-                            <span class="h-3 w-3 rounded-sm bg-hemat" aria-hidden="true"></span>
-                            <dt class="text-ink-soft">Berpotensi diotomasi</dt>
+                            <dt class="flex items-center gap-2 text-ink-soft"><span class="h-3 w-3 rounded-sm bg-hemat" aria-hidden="true"></span>Berpotensi diotomasi</dt>
                             <dd class="font-semibold text-ink">{{ $fmt($totals['saving']) }} FTE</dd>
                         </div>
                     </dl>
@@ -160,11 +159,14 @@
                         @php($levelTotal = max(array_sum($levels), 1))
                         <dl class="space-y-4 text-sm">
                             @foreach (['high' => 'High', 'medium' => 'Medium', 'low' => 'Low', 'unassessed' => 'Belum dinilai'] as $key => $label)
-                                <div>
-                                    <div class="flex justify-between"><dt class="text-ink-soft">{{ $label }}</dt><dd class="font-semibold text-ink tabular-nums">{{ $levels[$key] }}</dd></div>
-                                    <svg viewBox="0 0 100 4" preserveAspectRatio="none" class="mt-1.5 block h-2 w-full rounded-sm bg-paper" aria-hidden="true">
-                                        <rect x="0" y="0" width="{{ round($levels[$key] / $levelTotal * 100, 2) }}" height="4" class="fill-beban" />
-                                    </svg>
+                                <div class="flex flex-wrap justify-between">
+                                    <dt class="text-ink-soft">{{ $label }}</dt>
+                                    <dd class="font-semibold text-ink tabular-nums">{{ $levels[$key] }}</dd>
+                                    <dd class="mt-1.5 w-full" aria-hidden="true">
+                                        <svg viewBox="0 0 100 4" preserveAspectRatio="none" class="block h-2 w-full rounded-sm bg-paper">
+                                            <rect x="0" y="0" width="{{ round($levels[$key] / $levelTotal * 100, 2) }}" height="4" class="fill-beban" />
+                                        </svg>
+                                    </dd>
                                 </div>
                             @endforeach
                         </dl>
@@ -174,7 +176,7 @@
                         <dl class="space-y-3 text-sm">
                             <div>
                                 <dt class="font-medium text-ink">FTE</dt>
-                                <dd class="text-ink-soft">Menit per tahun ÷ {{ config('workload.work_days_per_year') * config('workload.minutes_per_day') }}. Menit per tahun = volume × durasi × {{ config('workload.work_days_per_year') }} (harian), {{ config('workload.work_weeks_per_year') }} (mingguan), atau {{ config('workload.months_per_year') }} (bulanan).</dd>
+                                <dd class="text-ink-soft">Menit per tahun ÷ {{ number_format(config('workload.work_days_per_year') * config('workload.minutes_per_day'), 0, '', "\u{202F}") }}. Menit per tahun = volume × durasi × {{ config('workload.work_days_per_year') }} (harian), {{ config('workload.work_weeks_per_year') }} (mingguan), atau {{ config('workload.months_per_year') }} (bulanan).</dd>
                             </div>
                             <div>
                                 <dt class="font-medium text-ink">Penghematan</dt>

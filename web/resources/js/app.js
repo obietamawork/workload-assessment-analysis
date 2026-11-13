@@ -127,3 +127,22 @@ if (panel) {
         setTimeout(poll, 3000);
     }
 }
+
+// Menu lipat di HP memakai <details>, jadi tetap bisa dibuka dan ditutup tanpa JavaScript.
+// Skrip ini hanya menambah dua cara menutup yang biasa diharapkan: tombol Escape dan klik di luar menu.
+const mobileMenu = document.querySelector('[data-mobile-menu]');
+
+if (mobileMenu) {
+    document.addEventListener('keydown', (event) => {
+        if (event.key === 'Escape' && mobileMenu.open) {
+            mobileMenu.open = false;
+            mobileMenu.querySelector('summary')?.focus();
+        }
+    });
+
+    document.addEventListener('click', (event) => {
+        if (mobileMenu.open && !mobileMenu.contains(event.target)) {
+            mobileMenu.open = false;
+        }
+    });
+}

@@ -6,7 +6,7 @@
         <x-slot:meta>{{ $group->code }}</x-slot:meta>
     </x-page-header>
 
-    <dl class="grid gap-6 sm:grid-cols-3">
+    <dl class="grid grid-cols-1 gap-6 sm:grid-cols-3">
         <x-stat label="Aktivitas" :value="$summary['activity_count']" :hint="'di '.$summary['department_count'].' departemen'" />
         <x-stat label="Total FTE" :value="$fmt($summary['fte'])" hint="Beban kerja tahunan grup" />
         <x-stat label="Potensi hemat FTE" :value="$fmt($summary['saving'])" :hint="number_format($percent, 1, '.', '').'% dari FTE grup'" />

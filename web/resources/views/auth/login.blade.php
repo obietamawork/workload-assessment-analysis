@@ -1,11 +1,11 @@
 <x-layouts.guest title="Masuk">
-    <div class="rounded-lg border border-line bg-white p-6 shadow-sm">
-        <h1 class="text-xl font-semibold text-ink">Masuk</h1>
-        <p class="mt-1 text-sm text-muted">{{ config('app.name') }} · PT ABC</p>
+    <div class="rounded-lg border border-line bg-white p-6">
+        <h1 class="text-xl font-semibold tracking-tight text-ink">Masuk</h1>
+        <p class="mt-1 text-sm text-ink-soft">Masuk untuk melihat analisis beban kerja dan potensi otomasi.</p>
 
         @if (app()->environment('local'))
-            <div class="mt-4 rounded-md border border-sky-200 bg-sky-50 p-3 text-sm text-sky-900">
-                Akun demo (hanya tampil di lingkungan lokal): {{ config('demo.email') }} / {{ config('demo.password') }}
+            <div class="mt-4 rounded-md border border-line bg-paper px-3 py-2.5 text-sm text-ink-soft">
+                Akun demo (hanya tampil di lingkungan lokal): <span class="font-medium text-ink">{{ config('demo.email') }}</span> / <span class="font-medium text-ink">{{ config('demo.password') }}</span>
             </div>
         @endif
 
@@ -16,9 +16,9 @@
                 <label for="email" class="block text-sm font-medium text-ink-soft">Email</label>
                 <input id="email" name="email" type="email" value="{{ old('email') }}"
                        autocomplete="username" required autofocus
-                       class="mt-1 block w-full rounded-md border border-line px-3 py-2 focus:border-sky-500 focus:outline-none focus:ring-1 focus:ring-sky-500">
+                       class="mt-1.5 block w-full rounded-md border border-field bg-white px-3 py-2 text-ink">
                 @error('email')
-                    <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
+                    <p class="mt-1.5 text-sm text-red-700">{{ $message }}</p>
                 @enderror
             </div>
 
@@ -26,13 +26,13 @@
                 <label for="password" class="block text-sm font-medium text-ink-soft">Password</label>
                 <input id="password" name="password" type="password"
                        autocomplete="current-password" required
-                       class="mt-1 block w-full rounded-md border border-line px-3 py-2 focus:border-sky-500 focus:outline-none focus:ring-1 focus:ring-sky-500">
+                       class="mt-1.5 block w-full rounded-md border border-field bg-white px-3 py-2 text-ink">
                 @error('password')
-                    <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
+                    <p class="mt-1.5 text-sm text-red-700">{{ $message }}</p>
                 @enderror
             </div>
 
-            <button type="submit" class="w-full rounded-md bg-ink px-4 py-2 font-medium text-white hover:bg-ink-soft">Masuk</button>
+            <button type="submit" class="w-full rounded-md bg-ink px-4 py-2.5 text-sm font-semibold text-white hover:bg-ink-soft">Masuk</button>
         </form>
     </div>
 </x-layouts.guest>

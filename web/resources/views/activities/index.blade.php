@@ -5,10 +5,10 @@
         <x-empty-state message="Belum ada aktivitas. Impor file Excel dulu." :href="route('import.create')" action="Impor Excel" />
     @else
         @php($fmt = fn (float $value) => number_format($value, 4, '.', ''))
-        @php($field = 'mt-1.5 block w-full rounded-md border border-line bg-white px-3 py-2 text-sm text-ink')
+        @php($field = 'mt-1.5 block w-full rounded-md border border-field bg-white px-3 py-2 text-sm text-ink placeholder:text-muted')
 
         <x-card>
-            <form method="GET" action="{{ route('activities.index') }}" role="search" aria-label="Saring aktivitas" class="grid gap-4 sm:grid-cols-2 xl:grid-cols-12">
+            <form method="GET" action="{{ route('activities.index') }}" role="search" aria-label="Saring aktivitas" class="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-12">
                 <label class="block sm:col-span-2 xl:col-span-4">
                     <span class="text-sm font-medium text-ink-soft">Cari</span>
                     <input type="search" name="q" value="{{ $filters['q'] }}" maxlength="100" placeholder="Kode, nama, atau deskripsi" class="{{ $field }}">

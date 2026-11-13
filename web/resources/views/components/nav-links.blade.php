@@ -37,7 +37,8 @@
 <div class="space-y-6">
     @foreach ($groups as $group => $links)
         <div>
-            <p class="px-3 text-xs font-medium text-muted">{{ $group }}</p>
+            {{-- Nama kelompok dibacakan pembaca layar lewat aria-label daftar, jadi teks yang terlihat disembunyikan darinya agar tidak terdengar dua kali. --}}
+            <p class="px-3 text-xs font-medium text-muted" aria-hidden="true">{{ $group }}</p>
             <ul class="mt-1.5 space-y-0.5" aria-label="{{ $group }}">
                 @foreach ($links as [$route, $label, $pattern, $icon])
                     <li>

@@ -3,13 +3,13 @@
 
     <x-page-header :title="'Departemen '.$department->name" description="Kesimpulan AI, karyawan, dan aktivitas di departemen ini." :back="route('departments.index')" back-label="Semua departemen" />
 
-    <dl class="grid gap-6 sm:grid-cols-3">
+    <dl class="grid grid-cols-1 gap-6 sm:grid-cols-3">
         <x-stat label="Karyawan" :value="$summary['employee_count']" :hint="$summary['activity_count'].' aktivitas'" />
         <x-stat label="Total FTE" :value="$fmt($summary['fte'])" hint="Beban kerja tahunan departemen" />
         <x-stat label="Potensi hemat FTE" :value="$fmt($summary['saving'])" :hint="number_format($summary['saving_percent'], 1, '.', '').'% dari FTE departemen'" />
     </dl>
 
-    <div class="mt-6 grid gap-6 xl:grid-cols-12">
+    <div class="mt-6 grid grid-cols-1 gap-6 xl:grid-cols-12">
         <x-conclusion :result="$conclusion" :title="'Kesimpulan AI untuk departemen '.$department->name" :fte="$summary['fte']" :saving="$summary['saving']" :level="2" class="xl:col-span-8" />
 
         <x-card title="Karyawan" :description="$employees->count().' orang di departemen ini'" flush class="xl:col-span-4">

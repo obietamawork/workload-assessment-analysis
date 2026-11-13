@@ -11,12 +11,10 @@
     {{-- Pengguna keyboard bisa langsung ke isi halaman tanpa melewati semua menu. --}}
     <a href="#konten" class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-md focus:bg-ink focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-white">Lewati ke konten utama</a>
 
-    @php($brand = '<svg viewBox="0 0 24 24" class="h-7 w-7 shrink-0" aria-hidden="true"><rect x="2" y="5" width="20" height="4" rx="1" class="fill-beban"/><rect x="2" y="11" width="12" height="4" rx="1" class="fill-beban"/><rect x="15" y="11" width="7" height="4" rx="1" class="fill-hemat"/><rect x="2" y="17" width="9" height="4" rx="1" class="fill-beban"/><rect x="12" y="17" width="10" height="4" rx="1" class="fill-hemat"/></svg>')
-
     {{-- Sidebar tetap untuk layar lebar: menu berkelompok, pengguna, dan tombol keluar. --}}
     <aside class="fixed inset-y-0 left-0 z-20 hidden w-64 flex-col border-r border-line bg-white lg:flex">
         <a href="{{ route('dashboard') }}" class="flex h-16 shrink-0 items-center gap-3 border-b border-line px-5">
-            {!! $brand !!}
+            <x-brand-mark />
             <span class="leading-tight">
                 <span class="block text-sm font-semibold text-ink">{{ config('app.name') }}</span>
                 <span class="block text-xs text-muted">PT ABC</span>
@@ -39,15 +37,15 @@
     <header class="sticky top-0 z-20 border-b border-line bg-white lg:hidden">
         <div class="flex h-14 items-center justify-between px-4">
             <a href="{{ route('dashboard') }}" class="flex items-center gap-2.5">
-                {!! $brand !!}
+                <x-brand-mark />
                 <span class="text-sm font-semibold text-ink">{{ config('app.name') }}</span>
             </a>
-            <details>
+            <details data-mobile-menu>
                 <summary class="flex cursor-pointer list-none items-center gap-2 rounded-md border border-line px-3 py-1.5 text-sm font-medium text-ink hover:bg-paper [&::-webkit-details-marker]:hidden">
                     <svg viewBox="0 0 20 20" class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M3 6h14M3 10h14M3 14h14"/></svg>
                     Menu
                 </summary>
-                <div class="absolute inset-x-0 top-14 max-h-[calc(100vh-3.5rem)] overflow-y-auto border-b border-line bg-white px-3 py-5 shadow-lg">
+                <div class="absolute inset-x-0 top-14 max-h-[calc(100dvh-3.5rem)] overflow-y-auto border-b border-line bg-white px-3 py-5 shadow-lg">
                     <nav aria-label="Navigasi utama">
                         <x-nav-links />
                     </nav>

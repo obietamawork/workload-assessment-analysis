@@ -1,7 +1,7 @@
 <x-layouts.app title="Impor data">
     {{-- Sengaja memakai bentuk blok: bentuk pendek yang muncul sebelum blok PHP lain akan ikut tertelan oleh blok itu. --}}
     @php
-        $maxMb = intdiv((int) config('workload.import.max_file_kb'), 1024);
+        $maxMb = \App\Http\Requests\ImportRequest::maxMegabytes();
     @endphp
 
     <x-page-header title="Impor data" :description="'Unggah file .xlsx berisi aktivitas karyawan (maksimal '.$maxMb.' MB). Kalau satu baris saja salah, seluruh impor dibatalkan supaya data tidak masuk setengah-setengah.'" />
@@ -53,7 +53,7 @@
                 @csrf
                 <label for="file" class="block text-sm font-medium text-ink-soft">File Excel (.xlsx)</label>
                 <input id="file" name="file" type="file" accept=".xlsx" required
-                       class="mt-2 block w-full rounded-md border border-dashed border-line bg-paper px-3 py-3 text-sm text-ink-soft file:mr-3 file:rounded-md file:border file:border-line file:bg-white file:px-3 file:py-1.5 file:text-sm file:font-medium file:text-ink hover:file:bg-paper">
+                       class="mt-2 block w-full rounded-md border border-dashed border-field bg-white px-3 py-3 text-sm text-ink-soft file:mr-3 file:rounded-md file:border file:border-line file:bg-white file:px-3 file:py-1.5 file:text-sm file:font-medium file:text-ink hover:file:bg-paper">
                 @error('file')
                     <p class="mt-2 text-sm text-red-700">{{ $message }}</p>
                 @enderror

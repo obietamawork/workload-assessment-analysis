@@ -1,0 +1,2 @@
+{{-- Logo: batang terbelah mini (biru = beban kerja, oranye = potensi otomasi), sama dengan grafik di dalam aplikasi. --}}
+<svg viewBox="0 0 24 24" {{ $attributes->class(['h-7 w-7 shrink-0']) }} aria-hidden="true"><rect x="2" y="5" width="20" height="4" rx="1" class="fill-beban"/><rect x="2" y="11" width="12" height="4" rx="1" class="fill-beban"/><rect x="15" y="11" width="7" height="4" rx="1" class="fill-hemat"/><rect x="2" y="17" width="9" height="4" rx="1" class="fill-beban"/><rect x="12" y="17" width="10" height="4" rx="1" class="fill-hemat"/></svg>

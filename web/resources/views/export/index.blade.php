@@ -10,7 +10,7 @@
 
     @php($download = 'inline-block rounded-md bg-ink px-4 py-2 text-sm font-semibold text-white hover:bg-ink-soft')
 
-    <div class="grid grid-cols-1 gap-6 md:grid-cols-3">
+    <div class="grid grid-cols-1 gap-6 xl:grid-cols-3">
         <x-card title="results.json" description="Format persis seperti di soal">
             <p class="text-sm leading-relaxed text-ink-soft">Hasil analisis setiap aktivitas: level, alasan, rekomendasi, grup, FTE, estimasi penghematan, dan status. Salinannya juga disimpan di <span class="break-all font-mono text-xs">storage/app/private/exports</span>.</p>
             <x-slot:footer>

@@ -74,6 +74,17 @@ class ImportPageTest extends TestCase
             ->assertSessionHasErrors(['file' => 'Ukuran file maksimal 2 MB.']);
     }
 
+    public function test_upload_size_limit_and_its_message_follow_the_config(): void
+    {
+        // Satu sumber angka: aturan validasi, pesan galat, dan teks halaman sama-sama membaca config.
+        config(['workload.import.max_file_kb' => 1024]);
+
+        $this->post('/import', ['file' => UploadedFile::fake()->create('sedang.xlsx', 1500)])
+            ->assertSessionHasErrors(['file' => 'Ukuran file maksimal 1 MB.']);
+
+        $this->get('/import')->assertSee('maksimal 1 MB');
+    }
+
     public function test_html_in_file_names_and_cell_values_is_escaped(): void
     {
         $this->followingRedirects()
