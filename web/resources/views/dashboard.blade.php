@@ -18,23 +18,23 @@
         <dl class="mt-6 grid grid-cols-2 gap-4 lg:grid-cols-5">
             <div class="rounded-xl border border-slate-200 bg-white p-5">
                 <dt class="text-sm text-slate-600">Aktivitas</dt>
-                <dd class="mt-1 text-2xl font-semibold text-slate-900">{{ $activityCount }}</dd>
+                <dd class="mt-1 text-2xl font-semibold text-slate-900">{{ $totals['activity_count'] }}</dd>
             </div>
             <div class="rounded-xl border border-slate-200 bg-white p-5">
                 <dt class="text-sm text-slate-600">Karyawan</dt>
-                <dd class="mt-1 text-2xl font-semibold text-slate-900">{{ $employeeCount }}</dd>
+                <dd class="mt-1 text-2xl font-semibold text-slate-900">{{ $totals['employee_count'] }}</dd>
             </div>
             <div class="rounded-xl border border-slate-200 bg-white p-5">
                 <dt class="text-sm text-slate-600">Departemen</dt>
-                <dd class="mt-1 text-2xl font-semibold text-slate-900">{{ $departmentCount }}</dd>
+                <dd class="mt-1 text-2xl font-semibold text-slate-900">{{ $totals['department_count'] }}</dd>
             </div>
             <div class="rounded-xl border border-slate-200 bg-white p-5">
                 <dt class="text-sm text-slate-600">Total FTE</dt>
-                <dd class="mt-1 text-2xl font-semibold text-slate-900">{{ $totalFte }}</dd>
+                <dd class="mt-1 text-2xl font-semibold text-slate-900">{{ number_format($totals['fte'], 4, '.', '') }}</dd>
             </div>
-            <div class="rounded-xl border border-slate-200 bg-white p-5">
+            <div class="col-span-2 rounded-xl border border-slate-200 bg-white p-5 lg:col-span-1">
                 <dt class="text-sm text-slate-600">Potensi penghematan</dt>
-                <dd class="mt-1 text-2xl font-semibold text-slate-900">{{ $totalSaving }} <span class="text-base font-normal text-slate-600">FTE ({{ $savingPercent }}%)</span></dd>
+                <dd class="mt-1 text-2xl font-semibold text-slate-900">{{ number_format($totals['saving'], 4, '.', '') }} <span class="text-base font-normal text-slate-600">FTE ({{ number_format($totals['saving_percent'], 1, '.', '') }}%)</span></dd>
             </div>
         </dl>
 
@@ -49,7 +49,7 @@
                 <div>
                     <h2 id="ai-panel-title" class="text-lg font-semibold text-slate-900">Analisis AI</h2>
                     <p class="text-sm text-slate-600">
-                        {{ $assessedCount }} dari {{ $activityCount }} aktivitas sudah dinilai, dalam {{ $groupCount }} grup. Model: <span class="font-mono">{{ $model }}</span>
+                        {{ $totals['assessed_count'] }} dari {{ $totals['activity_count'] }} aktivitas sudah dinilai, dalam {{ $groupCount }} grup ({{ $consistentGroupCount }} grup levelnya seragam). Model: <span class="font-mono">{{ $model }}</span>
                     </p>
                 </div>
                 <form method="POST" action="{{ route('analysis.start') }}">
@@ -84,19 +84,86 @@
             @endif
         </section>
 
-        @if ($companyConclusion)
-            <section class="mt-6 rounded-xl border border-slate-200 bg-white p-5" aria-labelledby="company-conclusion-title">
-                <h2 id="company-conclusion-title" class="text-lg font-semibold text-slate-900">Kesimpulan AI untuk perusahaan</h2>
-                <p class="mt-2 text-slate-700">{{ $companyConclusion->summary }}</p>
-                <p class="mt-3 text-sm text-slate-700">Estimasi pengurangan beban kerja (dihitung program): <strong>{{ $totalSaving }} FTE</strong> dari {{ $totalFte }} FTE.</p>
-                <h3 class="mt-4 font-medium text-slate-900">Prioritas otomasi</h3>
-                <ol class="mt-2 list-decimal space-y-1 pl-5 text-sm text-slate-700">
-                    @foreach ($companyConclusion->priorities as $priority)
-                        <li><span class="font-medium text-slate-900">{{ $groupNames[$priority['code']] ?? $priority['code'] }}</span> — {{ $priority['reason'] }}</li>
+        <div class="mt-6 grid gap-4 lg:grid-cols-3">
+            <section class="rounded-xl border border-slate-200 bg-white p-5 lg:col-span-2" aria-labelledby="department-chart-title">
+                <h2 id="department-chart-title" class="text-lg font-semibold text-slate-900">Perbandingan departemen</h2>
+                <p class="text-sm text-slate-600">Total FTE dan potensi penghematan FTE, dihitung program.</p>
+                <div class="relative mt-4 h-64">
+                    <canvas data-chart="{{ json_encode($departmentChart) }}" role="img" aria-label="Grafik batang total FTE dan potensi penghematan per departemen. Angkanya ada di tabel di bawah."></canvas>
+                </div>
+            </section>
+            <section class="rounded-xl border border-slate-200 bg-white p-5" aria-labelledby="level-chart-title">
+                <h2 id="level-chart-title" class="text-lg font-semibold text-slate-900">Sebaran level otomasi</h2>
+                <p class="text-sm text-slate-600">
+                    High {{ $levels['high'] }} · Medium {{ $levels['medium'] }} · Low {{ $levels['low'] }} · Belum dinilai {{ $levels['unassessed'] }}
+                </p>
+                <div class="relative mt-4 h-56">
+                    <canvas data-chart="{{ json_encode($levelChart) }}" role="img" aria-label="Grafik batang jumlah aktivitas per level otomasi."></canvas>
+                </div>
+            </section>
+        </div>
+
+        <section class="mt-6 overflow-x-auto rounded-xl border border-slate-200 bg-white" aria-labelledby="department-table-title">
+            <h2 id="department-table-title" class="px-5 pt-5 text-lg font-semibold text-slate-900">Rincian per departemen</h2>
+            <table class="mt-3 min-w-full divide-y divide-slate-200 text-sm">
+                <thead class="bg-slate-100 text-left text-slate-700">
+                    <tr>
+                        <th scope="col" class="px-4 py-2 font-medium">Departemen</th>
+                        <th scope="col" class="px-4 py-2 text-right font-medium">Karyawan</th>
+                        <th scope="col" class="px-4 py-2 text-right font-medium">Aktivitas</th>
+                        <th scope="col" class="px-4 py-2 text-right font-medium">Total FTE</th>
+                        <th scope="col" class="px-4 py-2 text-right font-medium">Potensi hemat FTE</th>
+                        <th scope="col" class="px-4 py-2 text-right font-medium">Hemat (%)</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100">
+                    @foreach ($departments as $department)
+                        <tr>
+                            <td class="px-4 py-2"><a href="{{ route('departments.show', $department['id']) }}" class="font-medium text-slate-900 underline-offset-2 hover:underline">{{ $department['name'] }}</a></td>
+                            <td class="px-4 py-2 text-right">{{ $department['employee_count'] }}</td>
+                            <td class="px-4 py-2 text-right">{{ $department['activity_count'] }}</td>
+                            <td class="px-4 py-2 text-right">{{ number_format($department['fte'], 4, '.', '') }}</td>
+                            <td class="px-4 py-2 text-right">{{ number_format($department['saving'], 4, '.', '') }}</td>
+                            <td class="px-4 py-2 text-right">{{ number_format($department['saving_percent'], 1, '.', '') }}</td>
+                        </tr>
                     @endforeach
-                </ol>
+                </tbody>
+            </table>
+        </section>
+
+        @if ($topGroups->isNotEmpty())
+            <section class="mt-6 overflow-x-auto rounded-xl border border-slate-200 bg-white" aria-labelledby="top-groups-title">
+                <h2 id="top-groups-title" class="px-5 pt-5 text-lg font-semibold text-slate-900">Grup dengan penghematan terbesar</h2>
+                <table class="mt-3 min-w-full divide-y divide-slate-200 text-sm">
+                    <thead class="bg-slate-100 text-left text-slate-700">
+                        <tr>
+                            <th scope="col" class="px-4 py-2 font-medium">Grup</th>
+                            <th scope="col" class="px-4 py-2 text-right font-medium">Aktivitas</th>
+                            <th scope="col" class="px-4 py-2 text-right font-medium">Departemen</th>
+                            <th scope="col" class="px-4 py-2 text-right font-medium">Total FTE</th>
+                            <th scope="col" class="px-4 py-2 text-right font-medium">Potensi hemat FTE</th>
+                            <th scope="col" class="px-4 py-2 font-medium">Level seragam</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-slate-100">
+                        @foreach ($topGroups as $group)
+                            <tr>
+                                <td class="px-4 py-2"><a href="{{ route('groups.show', $group['code']) }}" class="font-medium text-slate-900 underline-offset-2 hover:underline">{{ $group['name'] }}</a></td>
+                                <td class="px-4 py-2 text-right">{{ $group['activity_count'] }}</td>
+                                <td class="px-4 py-2 text-right">{{ $group['department_count'] }}</td>
+                                <td class="px-4 py-2 text-right">{{ number_format($group['fte'], 4, '.', '') }}</td>
+                                <td class="px-4 py-2 text-right">{{ number_format($group['saving'], 4, '.', '') }}</td>
+                                <td class="px-4 py-2">{{ $group['consistent'] ? 'Ya' : 'Tidak' }}</td>
+                            </tr>
+                        @endforeach
+                    </tbody>
+                </table>
             </section>
         @endif
+
+        <div class="mt-6">
+            <x-conclusion :result="$company" title="Kesimpulan AI untuk perusahaan" :fte="$totals['fte']" :saving="$totals['saving']" />
+        </div>
 
         <div class="mt-6 flex flex-wrap gap-3 text-sm">
             <a href="{{ route('activities.index') }}" class="rounded-md bg-slate-900 px-4 py-2 font-medium text-white hover:bg-slate-700">Lihat aktivitas</a>

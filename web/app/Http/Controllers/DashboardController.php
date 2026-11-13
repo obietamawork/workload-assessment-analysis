@@ -2,38 +2,47 @@
 
 namespace App\Http\Controllers;
 
-use App\Enums\AnalysisStatus;
-use App\Models\Activity;
-use App\Models\ActivityGroup;
 use App\Models\AnalysisRun;
-use App\Models\Conclusion;
-use App\Models\Department;
-use App\Models\Employee;
+use App\Services\Reporting\WorkloadReport;
 use Illuminate\View\View;
 
 class DashboardController extends Controller
 {
-    public function __invoke(): View
+    public function __invoke(WorkloadReport $report): View
     {
-        $activities = Activity::with('analysis')->get();
-        $assessed = $activities->filter(fn (Activity $a) => $a->analysis?->status === AnalysisStatus::Success);
-        $totalFte = (float) $activities->sum('fte');
-        $totalSaving = (float) $assessed->sum(fn (Activity $a) => $a->estimatedFteSaving());
+        $totals = $report->totals();
+        $departments = $report->departments();
+        $groups = $report->groups();
+        $levels = $report->levelDistribution();
 
         return view('dashboard', [
-            'hasData' => $activities->isNotEmpty(),
-            'activityCount' => $activities->count(),
-            'employeeCount' => Employee::count(),
-            'departmentCount' => Department::count(),
-            'totalFte' => number_format($totalFte, 4, '.', ''),
-            'totalSaving' => number_format($totalSaving, 4, '.', ''),
-            'savingPercent' => $totalFte > 0 ? number_format($totalSaving / $totalFte * 100, 1, '.', '') : '0.0',
-            'assessedCount' => $assessed->count(),
-            'groupCount' => ActivityGroup::count(),
+            'hasData' => $totals['activity_count'] > 0,
+            'totals' => $totals,
+            'departments' => $departments,
+            'topGroups' => $groups->take(5),
+            'groupCount' => $groups->count(),
+            'consistentGroupCount' => $groups->where('consistent', true)->count(),
+            'levels' => $levels,
+            'company' => $report->conclusion('company'),
             'latestRun' => AnalysisRun::latest('id')->first(),
             'model' => config('ai.openrouter.model'),
-            'companyConclusion' => Conclusion::where('scope_key', 'company')->first(),
-            'groupNames' => ActivityGroup::pluck('name', 'code'),
+            // Data grafik dikirim lewat atribut data-* (bukan script inline), jadi CSP tetap ketat.
+            'departmentChart' => [
+                'labels' => $departments->pluck('name')->all(),
+                'decimals' => 4,
+                'datasets' => [
+                    ['label' => 'Total FTE', 'data' => $departments->map(fn (array $d) => round($d['fte'], 4))->all()],
+                    ['label' => 'Potensi hemat FTE', 'data' => $departments->map(fn (array $d) => round($d['saving'], 4))->all()],
+                ],
+            ],
+            'levelChart' => [
+                'labels' => ['High', 'Medium', 'Low', 'Belum dinilai'],
+                'decimals' => 0,
+                'horizontal' => true,
+                'datasets' => [
+                    ['label' => 'Jumlah aktivitas', 'data' => [$levels['high'], $levels['medium'], $levels['low'], $levels['unassessed']]],
+                ],
+            ],
         ]);
     }
 }

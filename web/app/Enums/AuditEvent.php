@@ -12,4 +12,21 @@ enum AuditEvent: string
     case ImportFailed = 'import.failed';
     case AnalysisStarted = 'analysis.started';
     case AnalysisFinished = 'analysis.finished';
+    case ExportDownloaded = 'export.downloaded';
+
+    /** Label untuk halaman Log keamanan. */
+    public function label(): string
+    {
+        return match ($this) {
+            self::LoginSucceeded => 'Login berhasil',
+            self::LoginFailed => 'Login gagal',
+            self::LoginLocked => 'Login dikunci sementara',
+            self::Logout => 'Logout',
+            self::ImportSucceeded => 'Impor berhasil',
+            self::ImportFailed => 'Impor gagal',
+            self::AnalysisStarted => 'Analisis AI dimulai',
+            self::AnalysisFinished => 'Analisis AI selesai',
+            self::ExportDownloaded => 'Export diunduh',
+        };
+    }
 }

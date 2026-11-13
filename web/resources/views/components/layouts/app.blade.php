@@ -11,9 +11,18 @@
     <header class="border-b border-slate-200 bg-white">
         <div class="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-x-4 gap-y-2 px-4 py-3">
             <a href="{{ route('dashboard') }}" class="font-semibold text-slate-900">{{ config('app.name') }}</a>
-            <nav aria-label="Navigasi utama" class="order-last flex w-full items-center gap-4 overflow-x-auto whitespace-nowrap text-sm text-slate-700 sm:order-none sm:w-auto">
-                @foreach (['dashboard' => 'Dashboard', 'import.create' => 'Impor', 'activities.index' => 'Aktivitas'] as $routeName => $label)
-                    <a href="{{ route($routeName) }}" aria-current="{{ request()->routeIs($routeName) ? 'page' : 'false' }}" class="py-1 hover:text-slate-900 aria-[current=page]:font-semibold aria-[current=page]:text-slate-900">{{ $label }}</a>
+            <nav aria-label="Navigasi utama" class="order-last flex w-full items-center gap-4 overflow-x-auto whitespace-nowrap text-sm text-slate-700 lg:order-none lg:w-auto">
+                @foreach ([
+                    'dashboard' => ['Dashboard', 'dashboard'],
+                    'import.create' => ['Impor', 'import.*'],
+                    'activities.index' => ['Aktivitas', 'activities.*'],
+                    'groups.index' => ['Grup', 'groups.*'],
+                    'departments.index' => ['Departemen', 'departments.*'],
+                    'employees.index' => ['Karyawan', 'employees.*'],
+                    'export.index' => ['Export', 'export.*'],
+                    'security-log.index' => ['Log keamanan', 'security-log.*'],
+                ] as $routeName => [$label, $pattern])
+                    <a href="{{ route($routeName) }}" {!! request()->routeIs($pattern) ? 'aria-current="page" ' : '' !!}class="py-1 hover:text-slate-900 aria-[current=page]:font-semibold aria-[current=page]:text-slate-900">{{ $label }}</a>
                 @endforeach
             </nav>
             <div class="flex items-center gap-4 text-sm">

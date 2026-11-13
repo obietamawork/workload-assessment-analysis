@@ -1,3 +1,70 @@
+import {
+    BarController,
+    BarElement,
+    CategoryScale,
+    Chart,
+    Legend,
+    LinearScale,
+    Tooltip,
+} from 'chart.js';
+
+Chart.register(BarController, BarElement, CategoryScale, Legend, LinearScale, Tooltip);
+
+// Warna dari palet tervalidasi (aman untuk buta warna, kontras >= 3:1 di latar putih).
+const SERIES = ['#2a78d6', '#eb6834'];
+const TEXT = '#475569';
+const GRID = '#e2e8f0';
+
+// Grafik membaca datanya dari atribut data-chart (JSON yang sudah di-escape server),
+// jadi tidak ada script inline dan CSP tetap ketat.
+for (const canvas of document.querySelectorAll('canvas[data-chart]')) {
+    let config;
+    try {
+        config = JSON.parse(canvas.dataset.chart);
+    } catch {
+        continue; // data rusak: lewati; angka yang sama tetap ada di tabel halaman
+    }
+
+    const horizontal = Boolean(config.horizontal);
+    const decimals = Number(config.decimals) || 0;
+    const format = (value) => Number(value).toLocaleString('id-ID', { minimumFractionDigits: decimals, maximumFractionDigits: decimals });
+
+    new Chart(canvas, {
+        type: 'bar',
+        data: {
+            labels: config.labels,
+            datasets: config.datasets.map((dataset, index) => ({
+                ...dataset,
+                backgroundColor: SERIES[index] ?? SERIES[0],
+                borderRadius: 4,
+                borderSkipped: 'start',
+                maxBarThickness: 28,
+            })),
+        },
+        options: {
+            indexAxis: horizontal ? 'y' : 'x',
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: {
+                    display: config.datasets.length > 1,
+                    position: 'bottom',
+                    labels: { color: TEXT, boxWidth: 12, boxHeight: 12 },
+                },
+                tooltip: {
+                    callbacks: {
+                        label: (context) => `${context.dataset.label}: ${format(horizontal ? context.parsed.x : context.parsed.y)}`,
+                    },
+                },
+            },
+            scales: {
+                x: { beginAtZero: true, grid: { display: horizontal, color: GRID }, ticks: { color: TEXT } },
+                y: { beginAtZero: true, grid: { display: !horizontal, color: GRID }, ticks: { color: TEXT } },
+            },
+        },
+    });
+}
+
 // Panel "Analisis AI" di dashboard: selama run berjalan, status diambil tiap 3 detik
 // dan ditulis dengan textContent (bukan innerHTML), jadi teks apa pun tampil sebagai teks.
 // Setelah run selesai, halaman dimuat ulang untuk menampilkan hasilnya.
@@ -28,6 +95,13 @@ if (panel) {
     const poll = async () => {
         try {
             const response = await fetch(url, { headers: { Accept: 'application/json' }, credentials: 'same-origin' });
+            const isJson = (response.headers.get('Content-Type') || '').includes('application/json');
+
+            // Sesi habis: server mengalihkan ke halaman login (HTML). Muat ulang supaya pengguna melihatnya.
+            if (response.redirected || !isJson) {
+                window.location.reload();
+                return;
+            }
 
             if (response.ok) {
                 const state = await response.json();
