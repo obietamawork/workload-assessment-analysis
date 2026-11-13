@@ -123,8 +123,9 @@ class AnalysisRunnerTest extends TestCase
     public function test_a_failing_group_does_not_stop_the_others(): void
     {
         Http::fake(['openrouter.ai/*' => FakeOpenRouter::smart(
+            // 403 (misalnya ditolak moderasi) hanya berlaku untuk isi grup ini, jadi grup lain tetap jalan.
             fn (string $stage, array $data) => $stage === 'analysis' && in_array('ACT-0001', array_column($data['members'], 'code'), true)
-                ? Http::response(['error' => ['message' => 'Invalid key']], 401)
+                ? Http::response(['error' => ['message' => 'Flagged']], 403)
                 : null,
         )]);
 
@@ -136,7 +137,7 @@ class AnalysisRunnerTest extends TestCase
         $this->assertSame(1, $run->failed_steps);
         $this->assertSame($failedCount, ActivityAnalysis::where('status', AnalysisStatus::Failed)->count());
         $this->assertSame(60 - $failedCount, ActivityAnalysis::where('status', AnalysisStatus::Success)->count());
-        $this->assertStringContainsString('401', Activity::where('activity_code', 'ACT-0001')->sole()->analysis->error);
+        $this->assertStringContainsString('403', Activity::where('activity_code', 'ACT-0001')->sole()->analysis->error);
 
         $this->assertNull(Conclusion::where('scope_key', 'company')->first(), 'perusahaan menunggu semua aktivitas selesai');
         $blockedEmployees = Employee::whereHas('activities', fn ($q) => $q->where('activity_group_id', $failedGroup->id))->count();
@@ -180,5 +181,35 @@ class AnalysisRunnerTest extends TestCase
         $run = $this->runAnalysis();
 
         $this->assertSame(3, $run->api_calls, 'hanya kesimpulan karyawan, departemen, dan perusahaan yang angkanya berubah');
+    }
+
+    public function test_a_permanent_error_stops_the_remaining_steps(): void
+    {
+        Http::fake(['openrouter.ai/*' => FakeOpenRouter::smart(
+            fn (string $stage) => $stage === 'analysis' ? Http::response(['error' => ['message' => 'No credits']], 402) : null,
+        )]);
+
+        $run = $this->runAnalysis();
+
+        $this->assertCount(2, Http::recorded(), 'grouping + 1 grup; sisanya tidak dipanggil karena pasti ditolak');
+        $this->assertSame(RunStatus::Failed, $run->status);
+        $this->assertStringContainsString('dihentikan', $run->message);
+        $this->assertStringContainsString('402', $run->message);
+        $this->assertSame(60, ActivityAnalysis::where('status', AnalysisStatus::Failed)->count());
+        $this->assertSame(0, Conclusion::count());
+    }
+
+    public function test_three_failed_steps_in_a_row_stop_the_run(): void
+    {
+        Http::fake(['openrouter.ai/*' => FakeOpenRouter::smart(
+            fn (string $stage) => $stage === 'analysis' ? Http::response('', 503) : null,
+        )]);
+
+        $run = $this->runAnalysis();
+
+        $this->assertCount(1 + 3 * 4, Http::recorded(), 'grouping + 3 grup x 4 percobaan, lalu berhenti');
+        $this->assertSame(RunStatus::Failed, $run->status);
+        $this->assertStringContainsString('berturut-turut', $run->message);
+        $this->assertSame(0, ActivityAnalysis::where('status', AnalysisStatus::Processing)->count(), 'tidak ada yang tertinggal berstatus diproses');
     }
 }

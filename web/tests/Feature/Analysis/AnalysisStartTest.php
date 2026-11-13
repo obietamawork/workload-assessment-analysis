@@ -4,12 +4,14 @@ namespace Tests\Feature\Analysis;
 
 use App\Enums\AnalysisStatus;
 use App\Enums\AutomationLevel;
+use App\Enums\ConclusionScope;
 use App\Enums\ImportSource;
 use App\Enums\RunStatus;
 use App\Jobs\RunAnalysisJob;
 use App\Models\Activity;
 use App\Models\ActivityGroup;
 use App\Models\AnalysisRun;
+use App\Models\Conclusion;
 use App\Models\User;
 use App\Services\Analysis\AnalysisRunner;
 use App\Services\Import\WorkloadImporter;
@@ -175,5 +177,47 @@ class AnalysisStartTest extends TestCase
             ->assertOk()
             ->assertDontSee('<script>alert(1)</script>', false)
             ->assertSee('&lt;script&gt;alert(1)&lt;/script&gt;', false);
+    }
+
+    public function test_ai_text_on_the_dashboard_is_shown_as_plain_text(): void
+    {
+        $this->importOneActivity();
+        Conclusion::create([
+            'scope_key' => 'company',
+            'scope_type' => ConclusionScope::Company,
+            'summary' => 'Ringkasan <script>alert(2)</script> dari AI.',
+            'priorities' => [['code' => 'grup_tes', 'reason' => 'Alasan <script>alert(3)</script>.']],
+            'facts_hash' => str_repeat('a', 64),
+            'source' => 'api',
+            'model' => 'model-tes',
+            'prompt_version' => 'abcdef123456',
+            'generated_at' => now(),
+        ]);
+        AnalysisRun::create(['status' => RunStatus::Partial, 'message' => 'Pesan <script>alert(4)</script>.']);
+        $user = User::factory()->create();
+
+        $page = $this->actingAs($user)->get(route('dashboard'))->assertOk();
+        foreach ([2, 3, 4] as $n) {
+            $page->assertDontSee("<script>alert({$n})</script>", false)
+                ->assertSee("&lt;script&gt;alert({$n})&lt;/script&gt;", false);
+        }
+
+        // JSON status dibaca JS lewat textContent; tipe isinya JSON, jadi tidak pernah dirender sebagai HTML.
+        $this->actingAs($user)->getJson(route('analysis.status'))
+            ->assertHeader('Content-Type', 'application/json')
+            ->assertJson(['message' => 'Pesan <script>alert(4)</script>.']);
+    }
+
+    public function test_the_analysis_button_is_limited_to_three_presses_per_minute(): void
+    {
+        Queue::fake();
+        $this->importOneActivity();
+        $user = User::factory()->create();
+
+        for ($press = 1; $press <= 3; $press++) {
+            $this->actingAs($user)->post(route('analysis.start'))->assertRedirect(route('dashboard'));
+        }
+
+        $this->actingAs($user)->post(route('analysis.start'))->assertStatus(429);
     }
 }
