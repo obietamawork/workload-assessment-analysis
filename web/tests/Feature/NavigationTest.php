@@ -19,4 +19,17 @@ class NavigationTest extends TestCase
         $response->assertDontSee('href="'.route('dashboard').'" aria-current="page"', false);
         $response->assertDontSee('href="'.route('activities.index').'" aria-current="page"', false);
     }
+
+    public function test_navigation_groups_links_by_purpose_and_has_a_mobile_menu(): void
+    {
+        $this->actingAs(User::factory()->create())->get('/import')
+            ->assertSeeInOrder([
+                'Ringkasan', 'Dashboard',
+                'Hasil analisis', 'Aktivitas', 'Grup', 'Departemen', 'Karyawan',
+                'Data', 'Impor data', 'Export laporan',
+                'Keamanan', 'Log keamanan',
+            ])
+            ->assertSee('<summary', false)
+            ->assertSee('Menu');
+    }
 }

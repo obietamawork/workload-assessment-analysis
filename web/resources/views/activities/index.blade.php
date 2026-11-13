@@ -1,125 +1,131 @@
 <x-layouts.app title="Aktivitas">
-    <h1 class="text-2xl font-semibold text-ink">Aktivitas</h1>
+    <x-page-header title="Aktivitas" description="Semua aktivitas hasil impor beserta penilaian AI-nya. Saring per departemen, level, status, atau grup." />
 
     @if ($matchingCount === 0 && ! array_filter($filters, fn ($value) => $value !== null && $value !== ''))
-        <div class="mt-6 rounded-lg border border-dashed border-line bg-white p-10 text-center">
-            <p class="text-lg text-ink-soft">Belum ada aktivitas. Impor file Excel dulu.</p>
-            <a href="{{ route('import.create') }}" class="mt-4 inline-block rounded-md bg-ink px-4 py-2 font-medium text-white hover:bg-ink-soft">Impor Excel</a>
-        </div>
+        <x-empty-state message="Belum ada aktivitas. Impor file Excel dulu." :href="route('import.create')" action="Impor Excel" />
     @else
-        <form method="GET" action="{{ route('activities.index') }}" role="search" class="mt-4 grid gap-3 rounded-lg border border-line bg-white p-4 text-sm sm:grid-cols-2 lg:grid-cols-6">
-            <label class="lg:col-span-2">
-                <span class="text-muted">Cari</span>
-                <input type="search" name="q" value="{{ $filters['q'] }}" maxlength="100" placeholder="Kode, nama, atau deskripsi" class="mt-1 w-full rounded-md border border-line px-3 py-1.5">
-            </label>
-            <label>
-                <span class="text-muted">Departemen</span>
-                <select name="department" class="mt-1 w-full rounded-md border border-line px-2 py-1.5">
-                    <option value="">Semua</option>
-                    @foreach ($departments as $department)
-                        <option value="{{ $department->id }}" @selected($filters['department'] === $department->id)>{{ $department->name }}</option>
-                    @endforeach
-                </select>
-            </label>
-            <label>
-                <span class="text-muted">Level</span>
-                <select name="level" class="mt-1 w-full rounded-md border border-line px-2 py-1.5">
-                    <option value="">Semua</option>
-                    @foreach (\App\Enums\AutomationLevel::cases() as $level)
-                        <option value="{{ $level->value }}" @selected($filters['level'] === $level->value)>{{ $level->label() }}</option>
-                    @endforeach
-                </select>
-            </label>
-            <label>
-                <span class="text-muted">Status AI</span>
-                <select name="status" class="mt-1 w-full rounded-md border border-line px-2 py-1.5">
-                    <option value="">Semua</option>
-                    @foreach ($statuses as $status)
-                        <option value="{{ $status->value }}" @selected($filters['status'] === $status->value)>{{ $status->label() }}</option>
-                    @endforeach
-                </select>
-            </label>
-            <label>
-                <span class="text-muted">Grup</span>
-                <select name="group" class="mt-1 w-full rounded-md border border-line px-2 py-1.5">
-                    <option value="">Semua</option>
-                    @foreach ($groups as $group)
-                        <option value="{{ $group->code }}" @selected($filters['group'] === $group->code)>{{ $group->name }}</option>
-                    @endforeach
-                </select>
-            </label>
-            <div class="flex items-center gap-2 lg:col-span-6">
-                <button type="submit" class="rounded-md bg-ink px-4 py-1.5 font-medium text-white hover:bg-ink-soft">Terapkan</button>
-                <a href="{{ route('activities.index') }}" class="rounded-md border border-line px-4 py-1.5 hover:bg-paper">Reset</a>
-            </div>
-        </form>
+        @php($fmt = fn (float $value) => number_format($value, 4, '.', ''))
+        @php($field = 'mt-1.5 block w-full rounded-md border border-line bg-white px-3 py-2 text-sm text-ink')
 
-        <p class="mt-4 text-sm text-ink-soft" role="status">
-            {{ $matchingCount }} aktivitas · Total FTE <strong>{{ number_format($totalFte, 4, '.', '') }}</strong> · Total hemat <strong>{{ number_format($totalSaving, 4, '.', '') }}</strong> FTE
-        </p>
-
-        @if ($activities->isEmpty())
-            <p class="mt-4 rounded-lg border border-dashed border-line bg-white p-6 text-center text-ink-soft">Tidak ada aktivitas yang cocok dengan filter.</p>
-        @else
-            <div class="mt-3 overflow-x-auto rounded-lg border border-line bg-white">
-                <table class="min-w-full divide-y divide-line text-sm">
-                    <thead class="bg-paper text-left text-ink-soft">
-                        <tr>
-                            <th scope="col" class="px-4 py-3 font-medium">Kode</th>
-                            <th scope="col" class="px-4 py-3 font-medium">Karyawan</th>
-                            <th scope="col" class="px-4 py-3 font-medium">Departemen</th>
-                            <th scope="col" class="px-4 py-3 font-medium">Aktivitas</th>
-                            <th scope="col" class="px-4 py-3 font-medium">Frekuensi</th>
-                            <th scope="col" class="px-4 py-3 text-right font-medium">Volume</th>
-                            <th scope="col" class="px-4 py-3 text-right font-medium">Durasi (menit)</th>
-                            <th scope="col" class="px-4 py-3 text-right font-medium">FTE</th>
-                            <th scope="col" class="px-4 py-3 font-medium">Grup</th>
-                            <th scope="col" class="px-4 py-3 font-medium">Level</th>
-                            <th scope="col" class="px-4 py-3 text-right font-medium">Hemat FTE</th>
-                        </tr>
-                    </thead>
-                    <tbody class="divide-y divide-line">
-                        @foreach ($activities as $activity)
-                            @php($saving = $activity->estimatedFteSaving())
-                            <tr>
-                                <td class="whitespace-nowrap px-4 py-2 font-mono"><a href="{{ route('activities.show', $activity->activity_code) }}" class="text-ink underline-offset-2 hover:underline">{{ $activity->activity_code }}</a></td>
-                                <td class="px-4 py-2">{{ $activity->employee->name }}</td>
-                                <td class="px-4 py-2">{{ $activity->employee->department->name }}</td>
-                                <td class="px-4 py-2">{{ $activity->name }}</td>
-                                <td class="px-4 py-2">{{ $activity->frequency->label() }}</td>
-                                <td class="px-4 py-2 text-right">{{ $activity->volume }}</td>
-                                <td class="px-4 py-2 text-right">{{ $activity->duration_minutes }}</td>
-                                <td class="px-4 py-2 text-right">{{ number_format($activity->fte, 4, '.', '') }}</td>
-                                <td class="px-4 py-2">
-                                    @if ($activity->group)
-                                        <a href="{{ route('groups.show', $activity->group->code) }}" class="underline-offset-2 hover:underline">{{ $activity->group->name }}</a>
-                                    @else
-                                        —
-                                    @endif
-                                </td>
-                                <td class="px-4 py-2"><x-level :activity="$activity" /></td>
-                                <td class="px-4 py-2 text-right">{{ $saving === null ? '—' : number_format($saving, 4, '.', '') }}</td>
-                            </tr>
+        <x-card>
+            <form method="GET" action="{{ route('activities.index') }}" role="search" aria-label="Saring aktivitas" class="grid gap-4 sm:grid-cols-2 xl:grid-cols-12">
+                <label class="block sm:col-span-2 xl:col-span-4">
+                    <span class="text-sm font-medium text-ink-soft">Cari</span>
+                    <input type="search" name="q" value="{{ $filters['q'] }}" maxlength="100" placeholder="Kode, nama, atau deskripsi" class="{{ $field }}">
+                </label>
+                <label class="block xl:col-span-2">
+                    <span class="text-sm font-medium text-ink-soft">Departemen</span>
+                    <select name="department" class="{{ $field }}">
+                        <option value="">Semua</option>
+                        @foreach ($departments as $department)
+                            <option value="{{ $department->id }}" @selected($filters['department'] === $department->id)>{{ $department->name }}</option>
                         @endforeach
-                    </tbody>
-                </table>
-            </div>
+                    </select>
+                </label>
+                <label class="block xl:col-span-2">
+                    <span class="text-sm font-medium text-ink-soft">Level</span>
+                    <select name="level" class="{{ $field }}">
+                        <option value="">Semua</option>
+                        @foreach (\App\Enums\AutomationLevel::cases() as $level)
+                            <option value="{{ $level->value }}" @selected($filters['level'] === $level->value)>{{ $level->label() }}</option>
+                        @endforeach
+                    </select>
+                </label>
+                <label class="block xl:col-span-2">
+                    <span class="text-sm font-medium text-ink-soft">Status AI</span>
+                    <select name="status" class="{{ $field }}">
+                        <option value="">Semua</option>
+                        @foreach ($statuses as $status)
+                            <option value="{{ $status->value }}" @selected($filters['status'] === $status->value)>{{ $status->label() }}</option>
+                        @endforeach
+                    </select>
+                </label>
+                <label class="block xl:col-span-2">
+                    <span class="text-sm font-medium text-ink-soft">Grup</span>
+                    <select name="group" class="{{ $field }}">
+                        <option value="">Semua</option>
+                        @foreach ($groups as $group)
+                            <option value="{{ $group->code }}" @selected($filters['group'] === $group->code)>{{ $group->name }}</option>
+                        @endforeach
+                    </select>
+                </label>
+                <div class="flex items-center justify-end gap-2 sm:col-span-2 xl:col-span-12">
+                    <a href="{{ route('activities.index') }}" class="rounded-md border border-line px-4 py-2 text-sm font-semibold text-ink hover:bg-paper">Reset</a>
+                    <button type="submit" class="rounded-md bg-ink px-4 py-2 text-sm font-semibold text-white hover:bg-ink-soft">Terapkan</button>
+                </div>
+            </form>
+        </x-card>
+
+        <x-card class="mt-6" :title="$matchingCount.' aktivitas'" :description="'Total '.$fmt($totalFte).' FTE, potensi hemat '.$fmt($totalSaving).' FTE'" flush>
+            @if ($activities->isEmpty())
+                <p class="px-5 py-10 text-center text-ink-soft">Tidak ada aktivitas yang cocok dengan filter.</p>
+            @else
+                <div class="overflow-x-auto">
+                    <table class="min-w-full text-sm">
+                        <thead class="whitespace-nowrap border-b border-line bg-paper text-left text-xs text-muted">
+                            <tr>
+                                <th scope="col" class="min-w-64 px-4 py-2.5 font-medium">Aktivitas</th>
+                                <th scope="col" class="px-4 py-2.5 font-medium">Karyawan</th>
+                                <th scope="col" class="px-4 py-2.5 font-medium">Frekuensi</th>
+                                <th scope="col" class="px-4 py-2.5 text-right font-medium">FTE</th>
+                                <th scope="col" class="px-4 py-2.5 font-medium">Grup</th>
+                                <th scope="col" class="px-4 py-2.5 font-medium">Level</th>
+                                <th scope="col" class="px-4 py-2.5 text-right font-medium">Hemat FTE</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-line">
+                            @foreach ($activities as $activity)
+                                @php($saving = $activity->estimatedFteSaving())
+                                <tr class="align-top">
+                                    <td class="px-4 py-3">
+                                        <a href="{{ route('activities.show', $activity->activity_code) }}" class="font-medium text-ink underline-offset-2 hover:underline">{{ $activity->name }}</a>
+                                        <p class="text-xs text-muted tabular-nums">{{ $activity->activity_code }}</p>
+                                    </td>
+                                    <td class="px-4 py-3">
+                                        <span class="text-ink">{{ $activity->employee->name }}</span>
+                                        <p class="text-xs text-muted">{{ $activity->employee->department->name }}</p>
+                                    </td>
+                                    <td class="whitespace-nowrap px-4 py-3">
+                                        <span class="text-ink">{{ $activity->frequency->label() }}</span>
+                                        <p class="text-xs text-muted tabular-nums">{{ $activity->volume }} × {{ $activity->duration_minutes }} menit</p>
+                                    </td>
+                                    <td class="px-4 py-3 text-right tabular-nums">{{ $fmt($activity->fte) }}</td>
+                                    <td class="px-4 py-3 text-ink-soft">
+                                        @if ($activity->group)
+                                            <a href="{{ route('groups.show', $activity->group->code) }}" class="underline-offset-2 hover:text-ink hover:underline">{{ $activity->group->name }}</a>
+                                        @else
+                                            —
+                                        @endif
+                                    </td>
+                                    <td class="px-4 py-3"><x-level :activity="$activity" /></td>
+                                    <td class="px-4 py-3 text-right font-medium tabular-nums">{{ $saving === null ? '—' : $fmt($saving) }}</td>
+                                </tr>
+                            @endforeach
+                        </tbody>
+                    </table>
+                </div>
+            @endif
 
             @if ($activities->hasPages())
-                <nav class="mt-4 flex items-center justify-between text-sm" aria-label="Halaman daftar aktivitas">
-                    @if ($activities->onFirstPage())
-                        <span class="rounded-md border border-line px-3 py-1.5 text-slate-400">Sebelumnya</span>
-                    @else
-                        <a href="{{ $activities->previousPageUrl() }}" class="rounded-md border border-line px-3 py-1.5 hover:bg-paper">Sebelumnya</a>
-                    @endif
-                    <span class="text-muted">Halaman {{ $activities->currentPage() }} dari {{ $activities->lastPage() }}</span>
-                    @if ($activities->hasMorePages())
-                        <a href="{{ $activities->nextPageUrl() }}" class="rounded-md border border-line px-3 py-1.5 hover:bg-paper">Berikutnya</a>
-                    @else
-                        <span class="rounded-md border border-line px-3 py-1.5 text-slate-400">Berikutnya</span>
-                    @endif
-                </nav>
+                <x-slot:footer>
+                    <nav class="flex flex-wrap items-center justify-between gap-3" aria-label="Halaman daftar aktivitas">
+                        <span class="text-muted tabular-nums">Menampilkan {{ $activities->firstItem() }}–{{ $activities->lastItem() }} dari {{ $activities->total() }}</span>
+                        <div class="flex items-center gap-2">
+                            @if ($activities->onFirstPage())
+                                <span class="rounded-md border border-line px-3 py-1.5 text-muted opacity-60">Sebelumnya</span>
+                            @else
+                                <a href="{{ $activities->previousPageUrl() }}" class="rounded-md border border-line px-3 py-1.5 font-medium text-ink hover:bg-paper">Sebelumnya</a>
+                            @endif
+                            <span class="px-1 text-muted tabular-nums">Halaman {{ $activities->currentPage() }} dari {{ $activities->lastPage() }}</span>
+                            @if ($activities->hasMorePages())
+                                <a href="{{ $activities->nextPageUrl() }}" class="rounded-md border border-line px-3 py-1.5 font-medium text-ink hover:bg-paper">Berikutnya</a>
+                            @else
+                                <span class="rounded-md border border-line px-3 py-1.5 text-muted opacity-60">Berikutnya</span>
+                            @endif
+                        </div>
+                    </nav>
+                </x-slot:footer>
             @endif
-        @endif
+        </x-card>
     @endif
 </x-layouts.app>

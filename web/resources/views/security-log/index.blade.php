@@ -1,33 +1,34 @@
 <x-layouts.app title="Log keamanan">
-    <h1 class="text-2xl font-semibold text-ink">Log keamanan</h1>
-    <p class="mt-1 text-sm text-muted">50 kejadian terbaru. Hanya bisa dibaca. Password, token, dan key tidak pernah dicatat.</p>
+    <x-page-header title="Log keamanan" description="Kejadian penting seperti login, impor, analisis, dan unduhan. Hanya bisa dibaca. Password, token, dan key tidak pernah dicatat." />
 
     @if ($logs->isEmpty())
-        <p class="mt-6 rounded-lg border border-dashed border-line bg-white p-6 text-center text-ink-soft">Belum ada kejadian.</p>
+        <x-empty-state message="Belum ada kejadian." />
     @else
-        <div class="mt-6 overflow-x-auto rounded-lg border border-line bg-white">
-            <table class="min-w-full divide-y divide-line text-sm">
-                <thead class="bg-paper text-left text-ink-soft">
-                    <tr>
-                        <th scope="col" class="px-4 py-3 font-medium">Waktu</th>
-                        <th scope="col" class="px-4 py-3 font-medium">Kejadian</th>
-                        <th scope="col" class="px-4 py-3 font-medium">Pengguna</th>
-                        <th scope="col" class="px-4 py-3 font-medium">Alamat IP</th>
-                        <th scope="col" class="px-4 py-3 font-medium">Keterangan</th>
-                    </tr>
-                </thead>
-                <tbody class="divide-y divide-line">
-                    @foreach ($logs as $log)
+        <x-card :title="$logs->count().' kejadian terbaru'" description="Paling banyak 50 kejadian terakhir, yang terbaru di atas." flush>
+            <div class="overflow-x-auto">
+                <table class="min-w-full text-sm">
+                    <thead class="whitespace-nowrap border-b border-line bg-paper text-left text-xs text-muted">
                         <tr>
-                            <td class="whitespace-nowrap px-4 py-2">{{ $log->created_at?->timezone(config('app.timezone'))->format('d-m-Y H:i:s') }}</td>
-                            <td class="px-4 py-2">{{ $log->event->label() }}</td>
-                            <td class="px-4 py-2">{{ $log->user?->email ?? '—' }}</td>
-                            <td class="px-4 py-2 font-mono text-xs">{{ $log->ip_address ?? '—' }}</td>
-                            <td class="px-4 py-2 font-mono text-xs text-muted">{{ $log->context ? json_encode($log->context, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) : '—' }}</td>
+                            <th scope="col" class="px-4 py-2.5 font-medium">Waktu</th>
+                            <th scope="col" class="px-4 py-2.5 font-medium">Kejadian</th>
+                            <th scope="col" class="px-4 py-2.5 font-medium">Pengguna</th>
+                            <th scope="col" class="px-4 py-2.5 font-medium">Alamat IP</th>
+                            <th scope="col" class="px-4 py-2.5 font-medium">Keterangan</th>
                         </tr>
-                    @endforeach
-                </tbody>
-            </table>
-        </div>
+                    </thead>
+                    <tbody class="divide-y divide-line">
+                        @foreach ($logs as $log)
+                            <tr class="align-top">
+                                <td class="whitespace-nowrap px-4 py-3 tabular-nums">{{ $log->created_at?->timezone(config('app.timezone'))->format('d-m-Y H:i:s') }}</td>
+                                <td class="whitespace-nowrap px-4 py-3 font-medium text-ink">{{ $log->event->label() }}</td>
+                                <td class="whitespace-nowrap px-4 py-3 text-ink-soft">{{ $log->user?->email ?? '—' }}</td>
+                                <td class="whitespace-nowrap px-4 py-3 font-mono text-xs text-ink-soft">{{ $log->ip_address ?? '—' }}</td>
+                                <td class="break-all px-4 py-3 font-mono text-xs text-muted">{{ $log->context ? json_encode($log->context, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) : '—' }}</td>
+                            </tr>
+                        @endforeach
+                    </tbody>
+                </table>
+            </div>
+        </x-card>
     @endif
 </x-layouts.app>

@@ -1,41 +1,35 @@
 <x-layouts.app :title="$department->name">
-    <a href="{{ route('departments.index') }}" class="text-sm text-muted underline-offset-2 hover:underline">← Semua departemen</a>
-    <h1 class="mt-2 text-2xl font-semibold text-ink">Departemen {{ $department->name }}</h1>
+    @php($fmt = fn (float $value) => number_format($value, 4, '.', ''))
 
-    <dl class="mt-6 grid grid-cols-2 gap-4 lg:grid-cols-4">
-        <div class="rounded-lg border border-line bg-white p-4"><dt class="text-sm text-muted">Karyawan</dt><dd class="mt-1 text-xl font-semibold text-ink">{{ $summary['employee_count'] }}</dd></div>
-        <div class="rounded-lg border border-line bg-white p-4"><dt class="text-sm text-muted">Aktivitas</dt><dd class="mt-1 text-xl font-semibold text-ink">{{ $summary['activity_count'] }}</dd></div>
-        <div class="rounded-lg border border-line bg-white p-4"><dt class="text-sm text-muted">Total FTE</dt><dd class="mt-1 text-xl font-semibold text-ink">{{ number_format($summary['fte'], 4, '.', '') }}</dd></div>
-        <div class="rounded-lg border border-line bg-white p-4"><dt class="text-sm text-muted">Potensi hemat FTE</dt><dd class="mt-1 text-xl font-semibold text-ink">{{ number_format($summary['saving'], 4, '.', '') }} <span class="text-sm font-normal text-muted">({{ number_format($summary['saving_percent'], 1, '.', '') }}%)</span></dd></div>
+    <x-page-header :title="'Departemen '.$department->name" description="Kesimpulan AI, karyawan, dan aktivitas di departemen ini." :back="route('departments.index')" back-label="Semua departemen" />
+
+    <dl class="grid gap-6 sm:grid-cols-3">
+        <x-stat label="Karyawan" :value="$summary['employee_count']" :hint="$summary['activity_count'].' aktivitas'" />
+        <x-stat label="Total FTE" :value="$fmt($summary['fte'])" hint="Beban kerja tahunan departemen" />
+        <x-stat label="Potensi hemat FTE" :value="$fmt($summary['saving'])" :hint="number_format($summary['saving_percent'], 1, '.', '').'% dari FTE departemen'" />
     </dl>
 
-    <div class="mt-6">
-        <x-conclusion :result="$conclusion" :title="'Kesimpulan AI untuk departemen '.$department->name" :fte="$summary['fte']" :saving="$summary['saving']" />
+    <div class="mt-6 grid gap-6 xl:grid-cols-12">
+        <x-conclusion :result="$conclusion" :title="'Kesimpulan AI untuk departemen '.$department->name" :fte="$summary['fte']" :saving="$summary['saving']" :level="2" class="xl:col-span-8" />
+
+        <x-card title="Karyawan" :description="$employees->count().' orang di departemen ini'" flush class="xl:col-span-4">
+            <ul class="divide-y divide-line text-sm">
+                @foreach ($employees as $employee)
+                    <li class="px-5 py-3.5">
+                        <div class="flex items-baseline justify-between gap-3">
+                            <a href="{{ route('employees.show', $employee['code']) }}" class="font-medium text-ink underline-offset-2 hover:underline">{{ $employee['name'] }}</a>
+                            <span class="text-xs text-muted tabular-nums">{{ $employee['code'] }}</span>
+                        </div>
+                        <x-split-bar :fte="$employee['fte']" :saving="$employee['saving']" class="mt-2" />
+                        <p class="mt-1.5 flex justify-between gap-3 text-xs tabular-nums">
+                            <span class="text-muted">{{ $employee['activity_count'] }} aktivitas</span>
+                            <span class="text-ink-soft">{{ $fmt($employee['saving']) }} dari {{ $fmt($employee['fte']) }} FTE</span>
+                        </p>
+                    </li>
+                @endforeach
+            </ul>
+        </x-card>
     </div>
 
-    <section class="mt-6 overflow-x-auto rounded-lg border border-line bg-white" aria-labelledby="employees-title">
-        <h2 id="employees-title" class="px-5 pt-5 text-lg font-semibold text-ink">Karyawan</h2>
-        <table class="mt-3 min-w-full divide-y divide-line text-sm">
-            <thead class="bg-paper text-left text-ink-soft">
-                <tr>
-                    <th scope="col" class="px-4 py-2 font-medium">Karyawan</th>
-                    <th scope="col" class="px-4 py-2 text-right font-medium">Aktivitas</th>
-                    <th scope="col" class="px-4 py-2 text-right font-medium">Total FTE</th>
-                    <th scope="col" class="px-4 py-2 text-right font-medium">Potensi hemat FTE</th>
-                </tr>
-            </thead>
-            <tbody class="divide-y divide-line">
-                @foreach ($employees as $employee)
-                    <tr>
-                        <td class="px-4 py-2"><a href="{{ route('employees.show', $employee['code']) }}" class="font-medium text-ink underline-offset-2 hover:underline">{{ $employee['name'] }}</a> <span class="font-mono text-xs text-muted">{{ $employee['code'] }}</span></td>
-                        <td class="px-4 py-2 text-right">{{ $employee['activity_count'] }}</td>
-                        <td class="px-4 py-2 text-right">{{ number_format($employee['fte'], 4, '.', '') }}</td>
-                        <td class="px-4 py-2 text-right">{{ number_format($employee['saving'], 4, '.', '') }}</td>
-                    </tr>
-                @endforeach
-            </tbody>
-        </table>
-    </section>
-
-    <x-activity-table :activities="$activities" title="Aktivitas, dari penghematan terbesar" />
+    <x-activity-table class="mt-6" :activities="$activities" title="Aktivitas" description="Diurutkan dari penghematan terbesar." />
 </x-layouts.app>

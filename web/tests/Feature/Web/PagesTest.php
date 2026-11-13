@@ -47,6 +47,33 @@ class PagesTest extends TestCase
         }
     }
 
+    public function test_every_page_has_one_main_heading_and_a_skip_link_to_the_content(): void
+    {
+        $activity = $this->act0001();
+
+        foreach ([
+            route('dashboard'),
+            route('activities.index'),
+            route('activities.show', 'ACT-0001'),
+            route('groups.index'),
+            route('groups.show', $activity->group->code),
+            route('departments.index'),
+            route('departments.show', $activity->employee->department_id),
+            route('employees.index'),
+            route('employees.show', 'EMP-001'),
+            route('import.create'),
+            route('export.index'),
+            route('security-log.index'),
+        ] as $url) {
+            $html = $this->actingAs($this->user)->get($url)->assertOk()->getContent();
+
+            // Satu h1 per halaman (dari kepala halaman yang sama), supaya struktur judul rapi untuk pembaca layar.
+            $this->assertSame(1, substr_count($html, '<h1'), "Halaman {$url} harus punya tepat satu judul utama.");
+            $this->assertStringContainsString('href="#konten"', $html, "Halaman {$url} tidak punya tautan lewati ke konten.");
+            $this->assertStringContainsString('<main id="konten"', $html, "Halaman {$url} tidak punya target konten.");
+        }
+    }
+
     public function test_activity_detail_shows_numbers_and_the_ai_assessment(): void
     {
         $activity = $this->act0001();

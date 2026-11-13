@@ -1,17 +1,17 @@
 <x-layouts.app :title="$employee->name">
-    <a href="{{ route('employees.index') }}" class="text-sm text-muted underline-offset-2 hover:underline">← Semua karyawan</a>
-    <h1 class="mt-2 text-2xl font-semibold text-ink">{{ $employee->name }} <span class="font-mono text-base font-normal text-muted">{{ $employee->employee_code }}</span></h1>
-    <p class="mt-1 text-ink-soft">Departemen <a href="{{ route('departments.show', $employee->department_id) }}" class="underline-offset-2 hover:underline">{{ $employee->department->name }}</a></p>
+    @php($fmt = fn (float $value) => number_format($value, 4, '.', ''))
 
-    <dl class="mt-6 grid grid-cols-2 gap-4 lg:grid-cols-3">
-        <div class="rounded-lg border border-line bg-white p-4"><dt class="text-sm text-muted">Aktivitas</dt><dd class="mt-1 text-xl font-semibold text-ink">{{ $summary['activity_count'] }}</dd></div>
-        <div class="rounded-lg border border-line bg-white p-4"><dt class="text-sm text-muted">Total FTE</dt><dd class="mt-1 text-xl font-semibold text-ink">{{ number_format($summary['fte'], 4, '.', '') }}</dd></div>
-        <div class="col-span-2 rounded-lg border border-line bg-white p-4 lg:col-span-1"><dt class="text-sm text-muted">Potensi hemat FTE</dt><dd class="mt-1 text-xl font-semibold text-ink">{{ number_format($summary['saving'], 4, '.', '') }} <span class="text-sm font-normal text-muted">({{ number_format($summary['saving_percent'], 1, '.', '') }}%)</span></dd></div>
+    <x-page-header :title="$employee->name" :back="route('employees.index')" back-label="Semua karyawan">
+        <x-slot:meta>{{ $employee->employee_code }}, departemen <a href="{{ route('departments.show', $employee->department_id) }}" class="font-medium text-ink-soft underline-offset-2 hover:text-ink hover:underline">{{ $employee->department->name }}</a></x-slot:meta>
+    </x-page-header>
+
+    <dl class="grid gap-6 sm:grid-cols-3">
+        <x-stat label="Aktivitas" :value="$summary['activity_count']" hint="Tercatat di file impor" />
+        <x-stat label="Total FTE" :value="$fmt($summary['fte'])" hint="Beban kerja tahunan karyawan" />
+        <x-stat label="Potensi hemat FTE" :value="$fmt($summary['saving'])" :hint="number_format($summary['saving_percent'], 1, '.', '').'% dari FTE karyawan'" />
     </dl>
 
-    <div class="mt-6">
-        <x-conclusion :result="$conclusion" :title="'Kesimpulan AI untuk '.$employee->name" :fte="$summary['fte']" :saving="$summary['saving']" />
-    </div>
+    <x-conclusion class="mt-6" :result="$conclusion" :title="'Kesimpulan AI untuk '.$employee->name" :fte="$summary['fte']" :saving="$summary['saving']" :level="2" />
 
-    <x-activity-table :activities="$activities" title="Aktivitas, dari penghematan terbesar" />
+    <x-activity-table class="mt-6" :activities="$activities" :show-employee="false" title="Aktivitas" description="Diurutkan dari penghematan terbesar." />
 </x-layouts.app>

@@ -10,10 +10,13 @@ import {
 
 Chart.register(BarController, BarElement, CategoryScale, Legend, LinearScale, Tooltip);
 
-// Warna dari palet tervalidasi (aman untuk buta warna, kontras >= 3:1 di latar putih).
-const SERIES = ['#2a78d6', '#eb6834'];
-const TEXT = '#475569';
-const GRID = '#e2e8f0';
+// Warna dan huruf diambil dari token tema (app.css), jadi grafik sama dengan bagian lain halaman.
+// Nilai cadangan dipakai kalau token tidak terbaca. Biru dan oranye: palet tervalidasi, aman untuk buta warna.
+const token = (name, fallback) => getComputedStyle(document.documentElement).getPropertyValue(name).trim() || fallback;
+const SERIES = [token('--color-beban', '#2a78d6'), token('--color-hemat', '#eb6834')];
+const TEXT = token('--color-muted', '#5b6b7f');
+const GRID = token('--color-line', '#d9e0e8');
+Chart.defaults.font.family = getComputedStyle(document.body).fontFamily;
 
 // Grafik membaca datanya dari atribut data-chart (JSON yang sudah di-escape server),
 // jadi tidak ada script inline dan CSP tetap ketat.
