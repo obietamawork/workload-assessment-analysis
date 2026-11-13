@@ -176,4 +176,33 @@ class WorkloadSheetValidatorTest extends TestCase
 
         $this->assertSame(['File berisi 4 baris data. Maksimal 3 baris.'], $result->errors);
     }
+
+    public function test_rows_with_only_invisible_whitespace_are_skipped(): void
+    {
+        $invisible = ["\u{00A0}", "\u{200B}", "\u{FEFF}", "\u{00A0}", "\u{200B}", "\u{FEFF}", "\u{00A0}", "\u{200B}", "\u{FEFF}"];
+
+        $result = $this->validate(SheetRows::sheet(SheetRows::row(), $invisible));
+
+        $this->assertTrue($result->isValid(), implode(' | ', $result->errors));
+        $this->assertCount(1, $result->rows);
+    }
+
+    public function test_headers_with_invisible_whitespace_still_match(): void
+    {
+        $header = SheetRows::header();
+        $header[0] = "activity_id\u{00A0}";
+        $header[1] = "\u{FEFF}employee_id";
+
+        $result = $this->validate([$header, SheetRows::row()]);
+
+        $this->assertTrue($result->isValid(), implode(' | ', $result->errors));
+    }
+
+    public function test_frequency_with_invisible_whitespace_is_accepted(): void
+    {
+        $result = $this->validate(SheetRows::sheet(SheetRows::row(['frequency' => "daily\u{00A0}"])));
+
+        $this->assertTrue($result->isValid(), implode(' | ', $result->errors));
+        $this->assertSame(Frequency::Daily, $result->rows[0]->frequency);
+    }
 }

@@ -55,6 +55,10 @@ class WorkloadImporterTest extends TestCase
             Activity::contentHashFor('Input  Invoice', ' Mengetik   data. '),
             Activity::contentHashFor('input invoice', 'mengetik data.'),
         );
+        $this->assertSame(
+            Activity::contentHashFor("Input\u{00A0}invoice\u{200B}", "\u{FEFF}mengetik\u{00A0} data."),
+            Activity::contentHashFor('input invoice', 'mengetik data.'),
+        );
     }
 
     public function test_reimporting_the_same_file_changes_nothing(): void

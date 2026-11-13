@@ -240,7 +240,16 @@ class WorkloadSheetValidator
             $cell = sprintf('%.0f', $cell);
         }
 
-        return is_scalar($cell) ? trim((string) $cell) : '';
+        return is_scalar($cell) ? $this->trimInvisible((string) $cell) : '';
+    }
+
+    /**
+     * Like trim(), but also strips non-breaking spaces and zero-width characters
+     * that Excel exports sometimes leave at the edges of a cell.
+     */
+    private function trimInvisible(string $value): string
+    {
+        return preg_replace('/^[\s\p{Z}\x{200B}\x{FEFF}]+|[\s\p{Z}\x{200B}\x{FEFF}]+$/u', '', $value) ?? $value;
     }
 
     private function columnLetter(int $position): string

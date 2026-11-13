@@ -46,6 +46,7 @@ class Activity extends Model
 
     private static function tidy(string $text): string
     {
-        return trim(mb_strtolower(preg_replace('/\s+/u', ' ', $text)));
+        // Sama dengan WorkloadSheetValidator: spasi biasa, NBSP, dan karakter lebar-nol dianggap spasi.
+        return trim(mb_strtolower(preg_replace('/[\s\p{Z}\x{200B}\x{FEFF}]+/u', ' ', $text)));
     }
 }
