@@ -17,6 +17,8 @@
     --color-beban: #2a78d6;
     --color-hemat: #eb6834;
     --color-hemat-soft: #fde7dd;
+    /* Teks tautan: biru beban yang digelapkan. Biru beban hanya 4,4:1 di latar putih (di bawah WCAG AA 4,5:1); ini 6,3:1. */
+    --color-link: #2160ab;
 }
 
 @layer base {

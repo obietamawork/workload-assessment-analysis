@@ -151,7 +151,7 @@
                         @endforeach
                     </ul>
                     <x-slot:footer>
-                        <a href="{{ route('activities.index') }}" class="font-semibold text-beban underline-offset-2 hover:underline">Lihat aktivitas lengkap, dengan filter dan pencarian</a>
+                        <a href="{{ route('activities.index') }}" class="font-semibold text-link underline-offset-2 hover:underline">Lihat aktivitas lengkap, dengan filter dan pencarian</a>
                     </x-slot:footer>
                 </x-card>
 
@@ -233,7 +233,7 @@
                             @endforeach
                         </ul>
                         <x-slot:footer>
-                            <a href="{{ route('groups.index') }}" class="font-semibold text-beban underline-offset-2 hover:underline">Semua {{ $groupCount }} grup</a>
+                            <a href="{{ route('groups.index') }}" class="font-semibold text-link underline-offset-2 hover:underline">Semua {{ $groupCount }} grup</a>
                         </x-slot:footer>
                     </x-card>
                 @endif
@@ -241,7 +241,7 @@
 
             <div class="mt-10 flex flex-wrap items-baseline justify-between gap-3">
                 <h3 class="text-base font-semibold text-ink">Kesimpulan per departemen</h3>
-                <a href="{{ route('employees.index') }}" class="text-sm font-semibold text-beban underline-offset-2 hover:underline">Kesimpulan per karyawan</a>
+                <a href="{{ route('employees.index') }}" class="text-sm font-semibold text-link underline-offset-2 hover:underline">Kesimpulan per karyawan</a>
             </div>
             <div class="mt-4 grid grid-cols-1 gap-6 md:grid-cols-2">
                 @foreach ($departmentConclusions as $department)
@@ -263,7 +263,7 @@
                             </ol>
                         @endif
                         <x-slot:footer>
-                            <a href="{{ route('departments.show', $department['id']) }}" class="font-semibold text-beban underline-offset-2 hover:underline">Buka kesimpulan {{ $department['name'] }}</a>
+                            <a href="{{ route('departments.show', $department['id']) }}" class="font-semibold text-link underline-offset-2 hover:underline">Buka kesimpulan {{ $department['name'] }}</a>
                         </x-slot:footer>
                     </x-card>
                 @endforeach
