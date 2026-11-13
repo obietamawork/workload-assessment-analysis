@@ -7,11 +7,31 @@
     <title>{{ $title ? $title.' · ' : '' }}{{ config('app.name') }}</title>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
-<body class="min-h-screen bg-slate-50 text-slate-800 antialiased">
-    <header class="border-b border-slate-200 bg-white">
-        <div class="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-x-4 gap-y-2 px-4 py-3">
-            <a href="{{ route('dashboard') }}" class="font-semibold text-slate-900">{{ config('app.name') }}</a>
-            <nav aria-label="Navigasi utama" class="order-last flex w-full items-center gap-4 overflow-x-auto whitespace-nowrap text-sm text-slate-700 lg:order-none lg:w-auto">
+<body class="min-h-screen bg-paper font-sans text-ink antialiased">
+    <header class="border-b border-line bg-white">
+        <div class="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-x-6 gap-y-1 px-4 pt-3 lg:pb-0">
+            <a href="{{ route('dashboard') }}" class="flex items-center gap-2.5 py-2">
+                {{-- Logo: batang terbelah mini, sama dengan elemen utama dashboard. --}}
+                <svg viewBox="0 0 24 24" class="h-6 w-6" aria-hidden="true">
+                    <rect x="2" y="5" width="20" height="4" rx="1" class="fill-beban" />
+                    <rect x="2" y="11" width="12" height="4" rx="1" class="fill-beban" />
+                    <rect x="15" y="11" width="7" height="4" rx="1" class="fill-hemat" />
+                    <rect x="2" y="17" width="9" height="4" rx="1" class="fill-beban" />
+                    <rect x="12" y="17" width="10" height="4" rx="1" class="fill-hemat" />
+                </svg>
+                <span class="leading-tight">
+                    <span class="block font-semibold text-ink">{{ config('app.name') }}</span>
+                    <span class="block text-xs text-muted">PT ABC</span>
+                </span>
+            </a>
+            <div class="flex items-center gap-4 text-sm lg:order-last">
+                <span class="hidden text-ink-soft sm:inline">{{ auth()->user()?->name }}</span>
+                <form method="POST" action="{{ route('logout') }}">
+                    @csrf
+                    <button type="submit" class="rounded-md border border-line px-3 py-1.5 font-medium text-ink hover:bg-paper">Keluar</button>
+                </form>
+            </div>
+            <nav aria-label="Navigasi utama" class="-mb-px flex w-full items-center gap-5 overflow-x-auto whitespace-nowrap text-sm [scrollbar-width:none] lg:w-auto [&::-webkit-scrollbar]:hidden">
                 @foreach ([
                     'dashboard' => ['Dashboard', 'dashboard'],
                     'import.create' => ['Impor', 'import.*'],
@@ -22,16 +42,9 @@
                     'export.index' => ['Export', 'export.*'],
                     'security-log.index' => ['Log keamanan', 'security-log.*'],
                 ] as $routeName => [$label, $pattern])
-                    <a href="{{ route($routeName) }}" {!! request()->routeIs($pattern) ? 'aria-current="page" ' : '' !!}class="py-1 hover:text-slate-900 aria-[current=page]:font-semibold aria-[current=page]:text-slate-900">{{ $label }}</a>
+                    <a href="{{ route($routeName) }}" {!! request()->routeIs($pattern) ? 'aria-current="page" ' : '' !!}class="border-b-2 border-transparent py-3 text-ink-soft hover:text-ink aria-[current=page]:border-beban aria-[current=page]:font-semibold aria-[current=page]:text-ink">{{ $label }}</a>
                 @endforeach
             </nav>
-            <div class="flex items-center gap-4 text-sm">
-                <span class="hidden text-slate-600 sm:inline">{{ auth()->user()?->name }}</span>
-                <form method="POST" action="{{ route('logout') }}">
-                    @csrf
-                    <button type="submit" class="rounded-md border border-slate-300 px-3 py-1.5 hover:bg-slate-100">Keluar</button>
-                </form>
-            </div>
         </div>
     </header>
     <main class="mx-auto max-w-6xl px-4 py-8">

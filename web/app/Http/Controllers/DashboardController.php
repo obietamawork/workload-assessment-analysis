@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers;
 
+use App\Enums\ConclusionScope;
+use App\Models\Activity;
 use App\Models\AnalysisRun;
 use App\Services\Reporting\WorkloadReport;
 use Illuminate\View\View;
@@ -15,10 +17,20 @@ class DashboardController extends Controller
         $groups = $report->groups();
         $levels = $report->levelDistribution();
 
+        // Detail aktivitas: penghematan terbesar dulu; sebelum ada analisis, beban terbesar dulu.
+        $assessed = $report->activities()->filter(fn (Activity $a) => $report->assessed($a));
+        $topActivities = ($assessed->isNotEmpty()
+            ? $assessed->sortByDesc(fn (Activity $a) => $a->estimatedFteSaving())
+            : $report->activities()->sortByDesc('fte'))->take(10)->values();
+
         return view('dashboard', [
             'hasData' => $totals['activity_count'] > 0,
             'totals' => $totals,
             'departments' => $departments,
+            'departmentConclusions' => $departments->map(fn (array $d) => $d + [
+                'conclusion' => $report->conclusion(ConclusionScope::Department->key($d['id'])),
+            ]),
+            'topActivities' => $topActivities,
             'topGroups' => $groups->take(5),
             'groupCount' => $groups->count(),
             'consistentGroupCount' => $groups->where('consistent', true)->count(),

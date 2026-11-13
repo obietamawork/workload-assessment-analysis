@@ -1,8 +1,8 @@
 @props(['activities', 'title'])
-<section class="mt-6 overflow-x-auto rounded-xl border border-slate-200 bg-white" aria-label="{{ $title }}">
-    <h2 class="px-5 pt-5 text-lg font-semibold text-slate-900">{{ $title }}</h2>
-    <table class="mt-3 min-w-full divide-y divide-slate-200 text-sm">
-        <thead class="bg-slate-100 text-left text-slate-700">
+<section class="mt-6 overflow-x-auto rounded-lg border border-line bg-white" aria-label="{{ $title }}">
+    <h2 class="px-5 pt-5 text-lg font-semibold text-ink">{{ $title }}</h2>
+    <table class="mt-3 min-w-full divide-y divide-line text-sm">
+        <thead class="bg-paper text-left text-ink-soft">
             <tr>
                 <th scope="col" class="px-4 py-2 font-medium">Kode</th>
                 <th scope="col" class="px-4 py-2 font-medium">Aktivitas</th>
@@ -12,7 +12,7 @@
                 <th scope="col" class="px-4 py-2 text-right font-medium">Hemat FTE</th>
             </tr>
         </thead>
-        <tbody class="divide-y divide-slate-100">
+        <tbody class="divide-y divide-line">
             @foreach ($activities as $activity)
                 @php($saving = $activity->estimatedFteSaving())
                 <tr>

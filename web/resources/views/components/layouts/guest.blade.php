@@ -7,7 +7,7 @@
     <title>{{ $title ? $title.' · ' : '' }}{{ config('app.name') }}</title>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
-<body class="flex min-h-screen items-center justify-center bg-slate-50 px-4 text-slate-800 antialiased">
+<body class="flex min-h-screen items-center justify-center bg-paper px-4 text-ink antialiased">
     <main class="w-full max-w-sm">
         {{ $slot }}
     </main>

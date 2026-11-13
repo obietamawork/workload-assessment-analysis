@@ -171,6 +171,27 @@ class PagesTest extends TestCase
         $this->assertSame($departments->map(fn (array $d) => round($d['saving'], 4))->all(), $chart['datasets'][1]['data']);
     }
 
+    public function test_dashboard_covers_activity_details_and_department_conclusions(): void
+    {
+        $top = Activity::with('analysis')->get()->sortByDesc(fn (Activity $a) => $a->estimatedFteSaving() ?? -1)->first();
+
+        $response = $this->actingAs($this->user)->get(route('dashboard'))->assertOk();
+
+        // Jawaban utama "berapa beban kerja yang bisa dikurangi" tampil sebagai kalimat.
+        $response->assertSee('berpotensi dikurangi');
+
+        // Instruksi 5: dashboard memuat detail aktivitas, termasuk penilaian AI-nya.
+        $response->assertSee('Detail aktivitas')
+            ->assertSee(route('activities.show', $top->activity_code), false)
+            ->assertSee($top->analysis->reason);
+
+        // Instruksi 4: kesimpulan per departemen terlihat langsung dari dashboard.
+        $response->assertSee('Kesimpulan per departemen');
+        foreach (Department::pluck('name') as $name) {
+            $response->assertSee('aria-label="Kesimpulan departemen '.$name.'"', false);
+        }
+    }
+
     public function test_failed_activities_do_not_show_a_level(): void
     {
         $this->act0001()->analysis->update(['status' => 'failed', 'error' => 'Gagal uji.']);
