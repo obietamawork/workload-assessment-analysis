@@ -51,7 +51,7 @@ Akun demo hanya dibuat di lingkungan lokal (`APP_ENV=local`).
 
 ## Memakai API key sendiri (opsional)
 
-1. Isi `OPENROUTER_API_KEY=...` di `web/.env`, lalu jalankan `docker compose restart worker`. Worker membaca `.env` hanya saat mulai.
+1. Isi `OPENROUTER_API_KEY=...` di `web/.env`, lalu jalankan `docker compose restart app worker`. Server web dan worker membaca `.env` hanya saat mulai.
 2. Untuk menganalisis ulang dari nol, kosongkan dulu cache-nya:
    ```bash
    docker compose exec app php artisan tinker --execute "App\Models\AiCacheEntry::query()->delete();"
@@ -259,7 +259,7 @@ Audit dependensi sebelum pengumpulan: `composer audit` tidak menemukan advisori,
 docker compose exec app php artisan test
 ```
 
-Ada 195 tes otomatis, mencakup:
+Ada 199 tes otomatis, mencakup:
 - rumus FTE dengan angka dari kunci jawaban;
 - impor dan file berbahaya;
 - klien AI, validator, retry, cache, dan pemutus;
@@ -274,7 +274,7 @@ Tes **tidak pernah** memanggil API AI sungguhan, karena semua panggilan dipalsuk
 ## Batasan yang diketahui
 
 - **Grouping memakai satu panggilan AI untuk semua aktivitas.** Sudah teruji untuk 60 aktivitas. Untuk ratusan aktivitas atau lebih, jawaban AI bisa melebihi batas panjang. Kalau itu terjadi, run berhenti dengan pesan yang jelas.
-- **Worker membaca `.env` hanya saat mulai.** Setelah mengubah `.env`, jalankan `docker compose restart worker`.
+- **Server web dan worker membaca kode dan `.env` hanya saat mulai.** Setelah mengubah kode PHP, view, atau `.env`, jalankan `docker compose restart app worker`, lalu tunggu beberapa detik sampai server siap. Ini sengaja: folder kode di-mount dari komputer, dan di Windows setiap akses file lewat mount itu lambat (sekitar 4 ms per cek). Karena itu server memakai OPcache tanpa cek ulang file, cache konfigurasi, dan view hasil kompilasi di folder Linux, dengan beberapa proses sekaligus. Hasilnya, halaman terbuka dalam 0,1–0,3 detik, bukan 2–5 detik. Rinciannya ada di `docker/php/serve.sh`. Tes dan perintah artisan tidak terpengaruh.
 - **Mengubah pengaturan model** (misalnya mode berpikir atau `seed`) tidak membuat cache basi. Kosongkan cache untuk menganalisis ulang.
 - **Mengubah huruf besar/kecil atau spasi** pada nama atau deskripsi tetap memicu panggilan AI baru, walaupun penilaian lamanya dipertahankan.
 - **Hanya file `.xlsx`** yang didukung, dengan satu pengguna demo tanpa pembagian peran.
@@ -284,7 +284,7 @@ Tes **tidak pernah** memanggil API AI sungguhan, karena semua panggilan dipalsuk
 ## Struktur folder
 
 ```
-compose.yaml, docker/       Docker (PHP 8.4, user non-root, worker queue)
+compose.yaml, docker/       Docker (PHP 8.4, user non-root, worker queue, server cepat di serve.sh)
 web/                        Aplikasi Laravel 13
   app/Services/Ai/          Klien OpenRouter, gateway (cache + retry), validator jawaban
   app/Services/Analysis/    Runner tiga tahap, fakta kesimpulan, starter run
@@ -292,6 +292,6 @@ web/                        Aplikasi Laravel 13
   app/Services/Reporting/   Rekap angka, results.json, Excel, PDF
   resources/prompts/        Prompt AI dan JSON Schema-nya
   database/data/            Dataset contoh, kunci jawaban, snapshot jawaban AI
-  tests/                    195 tes otomatis
+  tests/                    199 tes otomatis
 docs/erd/                   ERD (PNG dan Mermaid)
 ```
