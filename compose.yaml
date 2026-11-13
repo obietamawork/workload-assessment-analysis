@@ -13,6 +13,21 @@ services:
       PHP_CLI_SERVER_WORKERS: "4"
     restart: unless-stopped
 
+  # Menjalankan analisis AI di belakang layar, supaya website tetap bisa dipakai.
+  # Setelah kode berubah: docker compose restart worker
+  worker:
+    build:
+      context: .
+      dockerfile: docker/php/Dockerfile
+    image: workload-app:dev
+    volumes:
+      - ./web:/var/www/html
+      - sqlite-data:/var/www/data
+    command: ["php", "artisan", "queue:work", "--tries=1", "--timeout=3000", "--sleep=2"]
+    depends_on:
+      - app
+    restart: unless-stopped
+
   node:
     image: node:22-alpine
     profiles: ["tools"]

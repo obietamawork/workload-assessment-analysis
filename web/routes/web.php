@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\ActivityController;
+use App\Http\Controllers\AnalysisController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\ImportController;
@@ -20,5 +21,8 @@ Route::middleware('auth')->group(function () {
     Route::get('/import', [ImportController::class, 'create'])->name('import.create');
     Route::post('/import', [ImportController::class, 'store'])->middleware('throttle:10,1')->name('import.store');
     Route::post('/import/sample', [ImportController::class, 'storeSample'])->middleware('throttle:10,1')->name('import.sample');
+    // Tombol analisis dibatasi 3 kali per menit supaya biaya AI tidak bisa disalahgunakan.
+    Route::post('/analysis', [AnalysisController::class, 'store'])->middleware('throttle:3,1')->name('analysis.start');
+    Route::get('/analysis/status', [AnalysisController::class, 'status'])->name('analysis.status');
     Route::post('/logout', [LoginController::class, 'destroy'])->name('logout');
 });

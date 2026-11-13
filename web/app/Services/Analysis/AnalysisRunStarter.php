@@ -1,0 +1,77 @@
+<?php
+
+namespace App\Services\Analysis;
+
+use App\Enums\AuditEvent;
+use App\Enums\RunStatus;
+use App\Exceptions\AnalysisNotStartedException;
+use App\Jobs\RunAnalysisJob;
+use App\Models\Activity;
+use App\Models\AnalysisRun;
+use App\Models\User;
+use App\Services\AuditLogger;
+use Illuminate\Support\Facades\Cache;
+
+/**
+ * Memulai run analisis dengan aman: hanya satu run aktif dalam satu waktu,
+ * dan run yang macet (worker mati) dilepas supaya tidak mengunci tombol selamanya.
+ */
+class AnalysisRunStarter
+{
+    public const STALE_AFTER_MINUTES = 15;
+
+    public function __construct(private readonly AuditLogger $auditLogger) {}
+
+    /** Membuat run lalu menyerahkannya ke worker queue. */
+    public function start(?User $user): AnalysisRun
+    {
+        $run = $this->create($user);
+        RunAnalysisJob::dispatch($run->id);
+
+        return $run;
+    }
+
+    /** Membuat run berstatus "dalam antrean" tanpa menjalankannya (dipakai juga oleh perintah CLI). */
+    public function create(?User $user): AnalysisRun
+    {
+        // Kunci mencegah dua klik bersamaan sama-sama lolos pemeriksaan "tidak ada run aktif".
+        $run = Cache::lock('analysis-run:start', 10)->block(5, function () use ($user) {
+            $this->releaseStaleRuns();
+
+            if (! Activity::exists()) {
+                throw new AnalysisNotStartedException('Belum ada aktivitas. Impor file Excel dulu.');
+            }
+
+            if (AnalysisRun::whereIn('status', [RunStatus::Queued, RunStatus::Running])->exists()) {
+                throw new AnalysisNotStartedException('Analisis masih berjalan. Tunggu sampai selesai.');
+            }
+
+            return AnalysisRun::create([
+                'user_id' => $user?->id,
+                'status' => RunStatus::Queued,
+                'total_steps' => 0,
+                'done_steps' => 0,
+                'api_calls' => 0,
+                'cache_hits' => 0,
+                'failed_steps' => 0,
+            ]);
+        });
+
+        $this->auditLogger->record(AuditEvent::AnalysisStarted, $user, ['run_id' => $run->id]);
+
+        return $run;
+    }
+
+    /** Run aktif yang tidak memberi kabar lebih dari 15 menit dianggap macet. */
+    public function releaseStaleRuns(): void
+    {
+        AnalysisRun::whereIn('status', [RunStatus::Queued, RunStatus::Running])
+            ->where('updated_at', '<', now()->subMinutes(self::STALE_AFTER_MINUTES))
+            ->update([
+                'status' => RunStatus::Failed,
+                'phase' => null,
+                'finished_at' => now(),
+                'message' => 'Run terhenti karena worker tidak memberi kabar lebih dari '.self::STALE_AFTER_MINUTES.' menit. Jalankan analisis lagi.',
+            ]);
+    }
+}
