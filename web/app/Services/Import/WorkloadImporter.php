@@ -80,6 +80,10 @@ class WorkloadImporter
             'source' => $source,
             'original_name' => $name,
             'status' => ImportStatus::Failed,
+            'total_rows' => 0,
+            'created_count' => 0,
+            'updated_count' => 0,
+            'unchanged_count' => 0,
             'errors' => $errors,
             'warnings' => $warnings,
         ]);

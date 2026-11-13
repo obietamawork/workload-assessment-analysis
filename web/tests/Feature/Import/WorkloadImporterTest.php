@@ -97,6 +97,7 @@ class WorkloadImporterTest extends TestCase
         )));
 
         $this->assertSame(ImportStatus::Failed, $batch->status);
+        $this->assertSame([0, 0, 0, 0], [$batch->total_rows, $batch->created_count, $batch->updated_count, $batch->unchanged_count]);
         $this->assertSame(['Baris 3: kolom frequency harus daily, weekly, atau monthly (tertulis: "harian").'], $batch->errors);
         $this->assertSame(0, Activity::count());
         $this->assertSame(0, Department::count());
@@ -111,6 +112,7 @@ class WorkloadImporterTest extends TestCase
         $batch = $this->import($path);
 
         $this->assertSame(ImportStatus::Failed, $batch->status);
+        $this->assertSame([0, 0, 0, 0], [$batch->total_rows, $batch->created_count, $batch->updated_count, $batch->unchanged_count]);
         $this->assertSame(['File tidak bisa dibaca sebagai Excel .xlsx. Pastikan file disimpan dalam format .xlsx.'], $batch->errors);
     }
 
