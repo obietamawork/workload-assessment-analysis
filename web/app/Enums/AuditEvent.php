@@ -8,4 +8,6 @@ enum AuditEvent: string
     case LoginFailed = 'login.failed';
     case LoginLocked = 'login.locked';
     case Logout = 'logout';
+    case ImportSucceeded = 'import.succeeded';
+    case ImportFailed = 'import.failed';
 }
