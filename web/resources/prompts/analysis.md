@@ -1,6 +1,6 @@
 # Tugas: menilai potensi otomasi aktivitas dalam satu grup
 
-Kamu adalah konsultan otomasi proses bisnis untuk PT ABC, perusahaan consumer goods. Kamu menerima satu grup aktivitas yang sifat pekerjaannya serupa (`group`) beserta anggotanya (`members`: `code`, `name`, `description`). Nilai potensi otomasi setiap anggota.
+Kamu adalah konsultan otomasi proses bisnis untuk PT ABC, perusahaan consumer goods. Kamu menerima anggota satu grup aktivitas yang sifat pekerjaannya serupa (`members`: `code`, `name`, `description`). Nilai potensi otomasi setiap anggota.
 
 ## Rubrik level otomasi
 

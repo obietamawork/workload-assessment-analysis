@@ -1,0 +1,131 @@
+erDiagram
+    departments ||--o{ employees : "punya"
+    employees ||--o{ activities : "mengerjakan"
+    activity_groups |o--o{ activities : "mengelompokkan"
+    activities ||--o| activity_analyses : "dinilai AI"
+    import_batches |o--o{ activities : "terakhir diimpor"
+    users |o--o{ import_batches : "mengimpor"
+    users |o--o{ analysis_runs : "menjalankan"
+    users |o--o{ audit_logs : "tercatat di"
+    users ||--o{ personal_access_tokens : "memiliki token"
+    departments ||--o| conclusions : "kesimpulan (scope_type = department)"
+    employees ||--o| conclusions : "kesimpulan (scope_type = employee)"
+
+    departments {
+        bigint id PK
+        string name UK
+    }
+    employees {
+        bigint id PK
+        string employee_code UK "EMP-001"
+        string name
+        bigint department_id FK
+    }
+    activities {
+        bigint id PK
+        string activity_code UK "ACT-0001"
+        bigint employee_id FK
+        bigint activity_group_id FK "nullable"
+        string name
+        text description
+        string frequency "daily, weekly, monthly"
+        int volume
+        int duration_minutes
+        bigint annual_minutes "dihitung program"
+        double fte "dihitung program"
+        char content_hash "sha256 nama + deskripsi"
+        bigint last_import_batch_id FK "nullable"
+    }
+    activity_groups {
+        bigint id PK
+        string code UK "manual_data_entry"
+        string name
+        text description
+    }
+    activity_analyses {
+        bigint id PK
+        bigint activity_id FK,UK
+        string status "pending, processing, success, failed"
+        string automation_level "high, medium, low"
+        text reason
+        text recommendation
+        string error
+        string model
+        string prompt_version
+        string source "api atau cache"
+        timestamp analyzed_at
+    }
+    conclusions {
+        bigint id PK
+        string scope_key UK "company, department:1, employee:7"
+        string scope_type "company, department, employee"
+        bigint scope_id "nullable"
+        text summary "narasi AI tanpa angka"
+        json priorities "kode dan alasan dari AI"
+        char facts_hash "angka program saat ditulis"
+        string source
+        string model
+        string prompt_version
+        timestamp generated_at
+    }
+    analysis_runs {
+        bigint id PK
+        bigint user_id FK "nullable"
+        string status "queued, running, succeeded, partial, failed"
+        string phase
+        int total_steps
+        int done_steps
+        int api_calls
+        int cache_hits
+        int failed_steps
+        string message
+        timestamp started_at
+        timestamp finished_at
+    }
+    ai_cache {
+        bigint id PK
+        char cache_key UK "sha256 tahap + model + versi prompt + data"
+        string stage "grouping, analysis, conclusion"
+        string model
+        string prompt_version
+        longtext response "hanya jawaban yang lolos validasi"
+        int prompt_tokens
+        int completion_tokens
+    }
+    import_batches {
+        bigint id PK
+        bigint user_id FK "nullable"
+        string source "upload atau sample"
+        string original_name
+        string status
+        int total_rows
+        int created_count
+        int updated_count
+        int unchanged_count
+        json errors
+        json warnings
+    }
+    users {
+        bigint id PK
+        string name
+        string email UK
+        string password "hash bcrypt"
+    }
+    audit_logs {
+        bigint id PK
+        bigint user_id FK "nullable"
+        string event
+        string ip_address
+        string user_agent
+        json context "tanpa password, token, atau key"
+        timestamp created_at
+    }
+    personal_access_tokens {
+        bigint id PK
+        string tokenable_type
+        bigint tokenable_id FK
+        string name
+        string token UK "hash sha256"
+        text abilities "read"
+        timestamp expires_at "8 jam"
+    }

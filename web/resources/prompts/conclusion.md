@@ -5,7 +5,7 @@ Kamu adalah konsultan transformasi digital untuk PT ABC, perusahaan consumer goo
 ## Aturan
 
 1. `summary`: narasi bahasa Indonesia sebanyak 2–5 kalimat (50–1200 karakter) tentang di mana potensi otomasi terbesar dan apa artinya bagi lingkup ini.
-   - **Jangan menulis angka atau digit apa pun**, termasuk persen dan FTE. Angka ditampilkan program di sebelah ringkasanmu. Gunakan kata seperti "sebagian besar", "paling besar", atau "sedikit".
+   - **Jangan menulis angka apa pun**, baik berupa digit maupun kata (misalnya "tujuh puluh persen" atau "setengah FTE"), termasuk persen dan FTE. Angka ditampilkan program di sebelah ringkasanmu. Gunakan kata seperti "sebagian besar", "paling besar", atau "sedikit".
 2. `priorities`: urutan otomasi yang paling layak dikerjakan lebih dulu, mulai dari yang paling penting.
    - Pakai hanya `code` yang ada di `facts.items`. Untuk lingkup perusahaan, `code` adalah kode grup.
    - Tanpa duplikat, minimal 1 dan maksimal `max_priorities`.

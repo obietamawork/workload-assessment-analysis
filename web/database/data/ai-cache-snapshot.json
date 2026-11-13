@@ -1,0 +1,1622 @@
+{
+    "generated_at": "2026-11-13T22:13:28+07:00",
+    "model": "deepseek/deepseek-v4.1-flash-1017",
+    "prompt_versions": {
+        "grouping": "681a72eea7dc",
+        "analysis": "f8db199a0a69",
+        "conclusion": "9095c81b4fca"
+    },
+    "entries": [
+        {
+            "cache_key": "070f49ca17e559596de8fe3541c53b4976949be6497c14a51003c4d1e1924d28",
+            "stage": "analysis",
+            "prompt_version": "f8db199a0a69",
+            "response": {
+                "assessments": [
+                    {
+                        "activity_code": "ACT-0021",
+                        "automation_level": "low",
+                        "reason": "Inti pekerjaan adalah pendampingan langsung di lapangan, membangun hubungan, dan memberi umpan balik personal yang butuh kehadiran fisik serta pertimbangan manusia.",
+                        "recommendation": "Gunakan alat bantu digital seperti checklist kunjungan dan aplikasi catatan umpan balik untuk mendukung proses, bukan menggantikan pendampingan."
+                    },
+                    {
+                        "activity_code": "ACT-0051",
+                        "automation_level": "low",
+                        "reason": "Memandu sesi pelatihan dan diskusi menuntut interaksi, empati, dan adaptasi terhadap peserta sehingga sulit diotomasi.",
+                        "recommendation": "Manfaatkan alat bantu seperti pembuat materi otomatis, penjadwalan sesi, dan notulen rapat otomatis untuk mengurangi pekerjaan administratif."
+                    },
+                    {
+                        "activity_code": "ACT-0057",
+                        "automation_level": "low",
+                        "reason": "Menyambut dan memperkenalkan lingkungan kerja secara langsung membutuhkan kehadiran fisik dan interaksi personal dengan karyawan baru.",
+                        "recommendation": "Sediakan panduan onboarding digital dan checklist otomatis, sementara penyambutan tetap dilakukan secara langsung oleh tim."
+                    }
+                ]
+            },
+            "prompt_tokens": 765,
+            "completion_tokens": 287
+        },
+        {
+            "cache_key": "1f5e3f088f579565647b9861b7d3518fde09f4f3c5b6e29b35db8d122644ccfa",
+            "stage": "analysis",
+            "prompt_version": "f8db199a0a69",
+            "response": {
+                "assessments": [
+                    {
+                        "activity_code": "ACT-0018",
+                        "automation_level": "medium",
+                        "reason": "Sebagian langkah bisa diotomasi seperti pencatatan keluhan dan pelacakan status kirim, tetapi menenangkan pelanggan dan negosiasi solusi dengan gudang butuh penanganan manusia.",
+                        "recommendation": "Buat sistem tiket komplain otomatis dengan klasifikasi jenis keluhan, pelacakan status pengiriman, dan alur eskalasi ke gudang."
+                    },
+                    {
+                        "activity_code": "ACT-0054",
+                        "automation_level": "low",
+                        "reason": "Inti pekerjaan adalah mendengarkan, menengahi konflik, dan empati yang sangat bergantung pada pertimbangan dan kehadiran manusia.",
+                        "recommendation": "Sediakan alat bantu penjadwalan sesi mediasi dan pencatatan notulen, sementara proses mediasi tetap dilakukan manusia."
+                    }
+                ]
+            },
+            "prompt_tokens": 709,
+            "completion_tokens": 211
+        },
+        {
+            "cache_key": "2c41d08713b09b8d65ad5a748495041dc09253dfcb99fc1a14502fab1146f783",
+            "stage": "analysis",
+            "prompt_version": "f8db199a0a69",
+            "response": {
+                "assessments": [
+                    {
+                        "activity_code": "ACT-0013",
+                        "automation_level": "high",
+                        "reason": "Pekerjaan ini sangat berulang dengan alur yang jelas: cek data piutang terstruktur, kirim email template, dan catat balasan. Hampir tidak perlu keputusan manusia.",
+                        "recommendation": "Gunakan RPA untuk mengekstrak data piutang dan mengirim email pengingat massal secara otomatis, lalu mencatat respons ke sistem."
+                    },
+                    {
+                        "activity_code": "ACT-0043",
+                        "automation_level": "high",
+                        "reason": "Email konfirmasi ke supplier memakai isi yang hampir selalu sama dan datanya terstruktur dari PO, sehingga sebagian besar langkah bisa diotomasi.",
+                        "recommendation": "Otomasi pengiriman email konfirmasi dari data PO via integrasi sistem dan RPA; penanganan permintaan perubahan jadwal dapat memakai alur balasan template."
+                    }
+                ]
+            },
+            "prompt_tokens": 1051,
+            "completion_tokens": 225
+        },
+        {
+            "cache_key": "30c5b7bb3c48f2b2671dae8c365de83c37bbb021df2b55b55593a245e11cf13c",
+            "stage": "analysis",
+            "prompt_version": "f8db199a0a69",
+            "response": {
+                "assessments": [
+                    {
+                        "activity_code": "ACT-0011",
+                        "automation_level": "high",
+                        "reason": "Pekerjaan berulang dengan aturan jelas dan data terstruktur dari rencana piutang dan utang, hampir tanpa keputusan manusia.",
+                        "recommendation": "Otomasi pengumpulan data piutang dan utang serta pembuatan proyeksi arus kas mingguan otomatis di Excel melalui integrasi sistem dan template laporan."
+                    }
+                ]
+            },
+            "prompt_tokens": 650,
+            "completion_tokens": 110
+        },
+        {
+            "cache_key": "388b305cccd34f3c62933c6427eafa2af20a2f6956574f5e6f5c449ce7bf0647",
+            "stage": "analysis",
+            "prompt_version": "f8db199a0a69",
+            "response": {
+                "assessments": [
+                    {
+                        "activity_code": "ACT-0059",
+                        "automation_level": "medium",
+                        "reason": "Sebagian besar langkah bersifat administratif dan berbasis dokumen, namun pemeriksaan kelengkapan dan penanganan pengecualian klaim masih memerlukan verifikasi manusia.",
+                        "recommendation": "Bangun alur pengajuan klaim digital dengan OCR untuk validasi dokumen otomatis dan dasbor pemantauan status klaim."
+                    }
+                ]
+            },
+            "prompt_tokens": 819,
+            "completion_tokens": 109
+        },
+        {
+            "cache_key": "3a198ec3991d542d06299a07822c8bd16aae65dc5bbd58abee4cb8031ffef0b3",
+            "stage": "analysis",
+            "prompt_version": "f8db199a0a69",
+            "response": {
+                "assessments": [
+                    {
+                        "activity_code": "ACT-0020",
+                        "automation_level": "medium",
+                        "reason": "Perhitungan harga, diskon, dan syarat pembayaran berbasis data terstruktur dapat diotomasi, tetapi penetapan penawaran untuk toko baru masih memerlukan peninjauan dan persetujuan manusia.",
+                        "recommendation": "Bangun kalkulator penawaran otomatis yang menghitung harga dan diskon dari data volume pesanan, lalu hasilkan draf surat penawaran untuk ditinjau dan disetujui sales manager."
+                    },
+                    {
+                        "activity_code": "ACT-0026",
+                        "automation_level": "medium",
+                        "reason": "Analisis penjualan dan penyusunan usulan diskon dapat dibantu sistem, namun pemilihan produk dan paket promo memerlukan pertimbangan serta persetujuan manajer.",
+                        "recommendation": "Gunakan alat analitik yang menyiapkan rekomendasi produk dan paket bundling secara otomatis, lalu alurkan usulan melalui alur persetujuan digital manajer."
+                    }
+                ]
+            },
+            "prompt_tokens": 870,
+            "completion_tokens": 245
+        },
+        {
+            "cache_key": "3cf6744b27e7bf478bcbe7ffc9aab0c4447caf77ad17ddae578334e1965adb33",
+            "stage": "analysis",
+            "prompt_version": "f8db199a0a69",
+            "response": {
+                "assessments": [
+                    {
+                        "activity_code": "ACT-0002",
+                        "automation_level": "medium",
+                        "reason": "Sebagian besar langkah bersifat terstruktur dan berulang, tetapi masih memerlukan verifikasi persetujuan manajer dan penanganan pengecualian sebelum pembayaran dijalankan.",
+                        "recommendation": "Otomasi pengumpulan invoice jatuh tempo dan penyusunan daftar transfer, dengan alur persetujuan digital manajer sebelum eksekusi pembayaran."
+                    }
+                ]
+            },
+            "prompt_tokens": 648,
+            "completion_tokens": 119
+        },
+        {
+            "cache_key": "4099fb1950659d913f923dd8c2d0eef2d497e94509581fffdb0996a0951e1c26",
+            "stage": "analysis",
+            "prompt_version": "f8db199a0a69",
+            "response": {
+                "assessments": [
+                    {
+                        "activity_code": "ACT-0032",
+                        "automation_level": "medium",
+                        "reason": "Perbandingan harga, kualitas, dan waktu kirim bisa distrukturkan dan diotomasi, tetapi rekomendasi akhir supplier masih memerlukan pertimbangan manusia.",
+                        "recommendation": "Bangun template perbandingan penawaran otomatis dengan skor berbobot dan AI yang menyusun draf rekomendasi supplier untuk ditinjau tim procurement."
+                    },
+                    {
+                        "activity_code": "ACT-0036",
+                        "automation_level": "low",
+                        "reason": "Inti pekerjaan adalah kunjungan fisik dan penilaian langsung di pabrik yang membutuhkan observasi serta pertimbangan manusia.",
+                        "recommendation": "Gunakan checklist audit digital di tablet dan alat bantu penjadwalan kunjungan; penilaian kelayakan tetap dilakukan auditor secara manual."
+                    },
+                    {
+                        "activity_code": "ACT-0041",
+                        "automation_level": "low",
+                        "reason": "Pemeriksaan sampel secara langsung membutuhkan kehadiran fisik dan penilaian inderawi terhadap spesifikasi teknis.",
+                        "recommendation": "Sediakan formulir digital untuk mencatat hasil pemeriksaan sampel dan alat bantu pencocokan spesifikasi, namun pemeriksaan fisik tetap manual."
+                    }
+                ]
+            },
+            "prompt_tokens": 777,
+            "completion_tokens": 296
+        },
+        {
+            "cache_key": "50cdf55c00965dbb1666245f839a88c1af9a7619ad99935085a86adbaf9cce56",
+            "stage": "analysis",
+            "prompt_version": "f8db199a0a69",
+            "response": {
+                "assessments": [
+                    {
+                        "activity_code": "ACT-0003",
+                        "automation_level": "low",
+                        "reason": "Inti pekerjaan adalah negosiasi dan komunikasi langsung dengan supplier untuk menyepakati koreksi, sehingga membutuhkan pertimbangan dan interaksi manusia.",
+                        "recommendation": "Gunakan alat bantu seperti sistem rekonsiliasi tagihan otomatis untuk menandai selisih dan menyiapkan ringkasan sebelum dibahas dengan supplier."
+                    },
+                    {
+                        "activity_code": "ACT-0015",
+                        "automation_level": "low",
+                        "reason": "Kegiatan menagih menunggak menuntut empati, negosiasi, dan pembangunan hubungan dengan pemilik toko, bukan sekadar aturan tetap.",
+                        "recommendation": "Manfaatkan sistem penjadwalan dan pengingat penagihan otomatis, sementara negosiasi pelunasan tetap dilakukan staf secara langsung."
+                    },
+                    {
+                        "activity_code": "ACT-0024",
+                        "automation_level": "low",
+                        "reason": "Negosiasi harga, ruang rak, dan promosi dengan jaringan minimarket sangat bergantung pada negosiasi dan hubungan bisnis.",
+                        "recommendation": "Sediakan alat bantu analisis data penjualan dan simulasi skenario promosi untuk mendukung persiapan negosiasi."
+                    },
+                    {
+                        "activity_code": "ACT-0033",
+                        "automation_level": "low",
+                        "reason": "Menawar harga, termin, dan waktu pengiriman dengan supplier merupakan aktivitas negosiasi yang memerlukan pertimbangan manusia.",
+                        "recommendation": "Gunakan dasbor perbandingan harga dan riwayat supplier sebagai pendukung keputusan saat negosiasi berlangsung."
+                    }
+                ]
+            },
+            "prompt_tokens": 834,
+            "completion_tokens": 379
+        },
+        {
+            "cache_key": "522ebbe8b356ab1abc16b1bbce56034f24c35a1fa62c855e867d363fdcf807d4",
+            "stage": "analysis",
+            "prompt_version": "f8db199a0a69",
+            "response": {
+                "assessments": [
+                    {
+                        "activity_code": "ACT-0008",
+                        "automation_level": "high",
+                        "reason": "Pekerjaan berulang dengan aturan perhitungan PPN/PPh yang jelas dan data faktur terstruktur, hampir tanpa keputusan manusia.",
+                        "recommendation": "Otomasi pengumpulan faktur via OCR, hitung PPN/PPh otomatis, dan integrasi e-Filing untuk pengisian serta pengiriman SPT Masa."
+                    }
+                ]
+            },
+            "prompt_tokens": 789,
+            "completion_tokens": 112
+        },
+        {
+            "cache_key": "6521b1f39f83310c4aa52ee7fd3ff170a00e07a8339d202987d1ca58b293a765",
+            "stage": "analysis",
+            "prompt_version": "f8db199a0a69",
+            "response": {
+                "assessments": [
+                    {
+                        "activity_code": "ACT-0044",
+                        "automation_level": "medium",
+                        "reason": "Penyiapan dan pemeriksaan dokumen impor bersifat terstruktur dan dapat didigitalkan, tetapi koordinasi dengan agen bea cukai dan penanganan pengecualian dokumen masih memerlukan pemeriksaan manusia.",
+                        "recommendation": "Implementasikan OCR dan validasi otomatis untuk invoice, packing list, dan bill of lading, dengan dasbor pengecekan dan alur eskalasi ke agen bea cukai."
+                    }
+                ]
+            },
+            "prompt_tokens": 645,
+            "completion_tokens": 133
+        },
+        {
+            "cache_key": "6d8bd2dbc97aaf02256ad5d86bea337878c31a0fde5faa7d7da2b6ce73c8aa3f",
+            "stage": "analysis",
+            "prompt_version": "f8db199a0a69",
+            "response": {
+                "assessments": [
+                    {
+                        "activity_code": "ACT-0004",
+                        "automation_level": "high",
+                        "reason": "Pekerjaan berulang dengan aturan jelas dan data terstruktur dari sistem akuntansi, hampir tanpa keputusan manusia.",
+                        "recommendation": "Otomasi penarikan data via integrasi sistem dan pembuatan tabel serta grafik ringkasan otomatis di Excel/dashboard."
+                    },
+                    {
+                        "activity_code": "ACT-0019",
+                        "automation_level": "high",
+                        "reason": "Langkahnya rutin dan berbasis data terstruktur: unduh, olah per area/produk, lalu kirim laporan terjadwal.",
+                        "recommendation": "Jadwalkan ETL otomatis dan pengiriman laporan harian via email/dashboard menggunakan RPA atau skrip terjadwal."
+                    },
+                    {
+                        "activity_code": "ACT-0034",
+                        "automation_level": "high",
+                        "reason": "Proses agregasi data pembelian per supplier dan kategori bersifat berulang dengan aturan jelas dan data terstruktur.",
+                        "recommendation": "Gunakan integrasi sistem dan template laporan otomatis untuk menarik serta merangkum data pembelian bulanan."
+                    },
+                    {
+                        "activity_code": "ACT-0049",
+                        "automation_level": "high",
+                        "reason": "Perhitungan keterlambatan, izin, dan cuti dari data mesin absensi bersifat terstruktur dan berulang dengan aturan baku.",
+                        "recommendation": "Otomasi unduh dan konsolidasi data absensi multi-lokasi, lalu hitung rekap otomatis untuk penggajian."
+                    }
+                ]
+            },
+            "prompt_tokens": 873,
+            "completion_tokens": 364
+        },
+        {
+            "cache_key": "86f2dd5fb29aab7fc7d21f52258409bf497f5b494667641803de523ab2baa555",
+            "stage": "analysis",
+            "prompt_version": "f8db199a0a69",
+            "response": {
+                "assessments": [
+                    {
+                        "activity_code": "ACT-0060",
+                        "automation_level": "low",
+                        "reason": "Inti pekerjaan adalah menyampaikan kebijakan secara tatap muka dan menjawab pertanyaan, sehingga membutuhkan kehadiran fisik, empati, dan interaksi langsung.",
+                        "recommendation": "Gunakan alat bantu seperti notulen rapat otomatis dan basis FAQ digital untuk mendukung sesi sosialisasi, bukan menggantikannya."
+                    }
+                ]
+            },
+            "prompt_tokens": 633,
+            "completion_tokens": 108
+        },
+        {
+            "cache_key": "8b9f119ba36cceafbc3dd09ba9d29493a13933c1dbae5fc78a9108d79fdeaf20",
+            "stage": "analysis",
+            "prompt_version": "f8db199a0a69",
+            "response": {
+                "assessments": [
+                    {
+                        "activity_code": "ACT-0047",
+                        "automation_level": "medium",
+                        "reason": "Penyusunan kontrak dari template bisa diotomasi dengan data terstruktur, tetapi masih perlu pemeriksaan dan proses tanda tangan/persetujuan manusia.",
+                        "recommendation": "Buat generator kontrak otomatis dari template dan data karyawan, lalu alur tanda tangan digital dengan pemeriksaan HR sebelum dikirim."
+                    }
+                ]
+            },
+            "prompt_tokens": 644,
+            "completion_tokens": 101
+        },
+        {
+            "cache_key": "8babe732042f9aeed45d798be17a254ec358a0949e538ade05fa59084bf566aa",
+            "stage": "analysis",
+            "prompt_version": "f8db199a0a69",
+            "response": {
+                "assessments": [
+                    {
+                        "activity_code": "ACT-0009",
+                        "automation_level": "low",
+                        "reason": "Inti pekerjaan adalah pertimbangan, komunikasi, dan menjawab pertanyaan direksi untuk keputusan bisnis, sehingga sangat bergantung pada penilaian manusia.",
+                        "recommendation": "Gunakan alat bantu penyusunan slide dan ringkasan otomatis dari data keuangan untuk mempercepat persiapan presentasi."
+                    },
+                    {
+                        "activity_code": "ACT-0030",
+                        "automation_level": "low",
+                        "reason": "Presentasi ke calon pelanggan besar menuntut negosiasi, membangun hubungan, dan menjawab pertanyaan secara langsung, yang sulit diotomasi.",
+                        "recommendation": "Sediakan chatbot atau materi presentasi interaktif berbasis data produk sebagai pendukung, bukan pengganti presentasi."
+                    }
+                ]
+            },
+            "prompt_tokens": 705,
+            "completion_tokens": 195
+        },
+        {
+            "cache_key": "a2c2c465bfae00bdff0ccf35e7d3fe1089d8168e9d862089dc90882dbe72c6f9",
+            "stage": "analysis",
+            "prompt_version": "f8db199a0a69",
+            "response": {
+                "assessments": [
+                    {
+                        "activity_code": "ACT-0035",
+                        "automation_level": "medium",
+                        "reason": "Pengecekan laporan stok dan perbandingan dengan kebutuhan produksi bisa diotomasi, tetapi penentuan prioritas pembelian masih memerlukan pertimbangan manusia.",
+                        "recommendation": "Bangun dashboard stok otomatis dengan notifikasi ambang batas dan rekomendasi daftar barang yang perlu dibeli."
+                    },
+                    {
+                        "activity_code": "ACT-0038",
+                        "automation_level": "high",
+                        "reason": "Perhitungan kebutuhan dari rencana produksi dan sisa stok bersifat berulang, berbasis data terstruktur, dan aturannya jelas.",
+                        "recommendation": "Otomasi perhitungan kebutuhan via integrasi data produksi dan stok, lalu hasilkan daftar pembelian mingguan secara otomatis."
+                    }
+                ]
+            },
+            "prompt_tokens": 716,
+            "completion_tokens": 201
+        },
+        {
+            "cache_key": "a46184e545d16e7589a3fa74e1ab7a53494dcf1851be2c31f5dc9b80faa6c5a5",
+            "stage": "analysis",
+            "prompt_version": "f8db199a0a69",
+            "response": {
+                "assessments": [
+                    {
+                        "activity_code": "ACT-0027",
+                        "automation_level": "low",
+                        "reason": "Inti pekerjaan adalah membangun hubungan, kehadiran fisik, dan negosiasi langsung dengan pemilik toko, sehingga sulit diotomasi.",
+                        "recommendation": "Gunakan alat bantu penjadwalan kunjungan dan aplikasi checklist digital untuk mencatat hasil kunjungan serta notulen otomatis."
+                    }
+                ]
+            },
+            "prompt_tokens": 639,
+            "completion_tokens": 102
+        },
+        {
+            "cache_key": "aba1b80dd6945aac5047197979253cd3da367e932b4d98c36c841ec2efd78db3",
+            "stage": "analysis",
+            "prompt_version": "f8db199a0a69",
+            "response": {
+                "assessments": [
+                    {
+                        "activity_code": "ACT-0050",
+                        "automation_level": "high",
+                        "reason": "Perhitungan gaji berbasis aturan jelas dan data terstruktur (absensi, BPJS, pajak) dengan sedikit keputusan manusia.",
+                        "recommendation": "Otomasi payroll di Excel/sistem HR: integrasi rekap absensi, hitung gaji, potongan, pajak, dan generate slip gaji otomatis."
+                    }
+                ]
+            },
+            "prompt_tokens": 642,
+            "completion_tokens": 106
+        },
+        {
+            "cache_key": "affa3bd2d6d9317e542b569db492fbac88afbd5d6a74e80230a801c5dfacf573",
+            "stage": "analysis",
+            "prompt_version": "f8db199a0a69",
+            "response": {
+                "assessments": [
+                    {
+                        "activity_code": "ACT-0023",
+                        "automation_level": "high",
+                        "reason": "Penyusunan rute berdasarkan wilayah, jadwal order, dan toko prioritas bersifat berulang dengan aturan jelas dan data terstruktur, hampir tanpa keputusan manusia.",
+                        "recommendation": "Bangun modul route optimization/penjadwalan otomatis yang membaca data wilayah, order, dan prioritas toko lalu menghasilkan rute mingguan."
+                    },
+                    {
+                        "activity_code": "ACT-0053",
+                        "automation_level": "high",
+                        "reason": "Penjadwalan shift mingguan dengan batasan jumlah orang, cuti, dan aturan jam kerja adalah pekerjaan berulang berbasis aturan dan data terstruktur.",
+                        "recommendation": "Gunakan aplikasi penjadwalan shift otomatis yang memproses data cuti dan aturan jam kerja untuk menghasilkan roster mingguan."
+                    }
+                ]
+            },
+            "prompt_tokens": 711,
+            "completion_tokens": 208
+        },
+        {
+            "cache_key": "b3493e71ac54edc8b97cfc862bd76dced6c5266f304e41842281a0d23326a993",
+            "stage": "analysis",
+            "prompt_version": "f8db199a0a69",
+            "response": {
+                "assessments": [
+                    {
+                        "activity_code": "ACT-0014",
+                        "automation_level": "medium",
+                        "reason": "Pengecekan limit dan riwayat pembayaran bisa diotomasi dengan data terstruktur, tetapi keputusan menahan atau mengirim pesanan besar masih memerlukan penilaian dan persetujuan manusia.",
+                        "recommendation": "Bangun dashboard otomatis yang menampilkan sisa limit dan skor risiko pembayaran, plus alur persetujuan digital untuk keputusan penahanan pesanan."
+                    }
+                ]
+            },
+            "prompt_tokens": 788,
+            "completion_tokens": 123
+        },
+        {
+            "cache_key": "b8ce641c27d374b0ca32d335a901338822f316461a4463bded59e3aad7f71ac2",
+            "stage": "analysis",
+            "prompt_version": "f8db199a0a69",
+            "response": {
+                "assessments": [
+                    {
+                        "activity_code": "ACT-0048",
+                        "automation_level": "low",
+                        "reason": "Inti pekerjaan adalah menilai kemampuan, sikap, dan kecocokan budaya melalui wawancara, yang membutuhkan pertimbangan dan interaksi manusia langsung.",
+                        "recommendation": "Gunakan alat bantu penjadwalan wawancara otomatis dan notulen rapat berbasis AI untuk mendukung proses, bukan menggantikan pewawancara."
+                    },
+                    {
+                        "activity_code": "ACT-0056",
+                        "automation_level": "medium",
+                        "reason": "Sebagian besar langkah membaca CV dan membandingkan kualifikasi bisa diotomasi, tetapi keputusan akhir daftar pendek masih perlu pemeriksaan manusia.",
+                        "recommendation": "Terapkan AI screening CV untuk mengekstrak dan mencocokkan kualifikasi, lalu hasilnya ditinjau rekruter melalui alur persetujuan digital."
+                    }
+                ]
+            },
+            "prompt_tokens": 713,
+            "completion_tokens": 215
+        },
+        {
+            "cache_key": "bea2042b6cab3f81b6707e17f7b4aebd7145ca064b038a7055d331916b0c374a",
+            "stage": "analysis",
+            "prompt_version": "f8db199a0a69",
+            "response": {
+                "assessments": [
+                    {
+                        "activity_code": "ACT-0017",
+                        "automation_level": "medium",
+                        "reason": "Sebagian langkah seperti verifikasi foto dan faktur serta pembuatan nota retur dapat diotomasi, tetapi pengecekan kondisi barang dan pengecualian retur masih perlu pemeriksaan manusia.",
+                        "recommendation": "Buat alur digital pengajuan retur dengan validasi otomatis foto dan faktur, pembuatan nota retur otomatis, serta penjadwalan penjemputan terintegrasi."
+                    }
+                ]
+            },
+            "prompt_tokens": 646,
+            "completion_tokens": 125
+        },
+        {
+            "cache_key": "c445c9daed4f9fb3b36c9f8d666984cd5f1d8e5c39bdde00be8363c808e4b2aa",
+            "stage": "analysis",
+            "prompt_version": "f8db199a0a69",
+            "response": {
+                "assessments": [
+                    {
+                        "activity_code": "ACT-0042",
+                        "automation_level": "low",
+                        "reason": "Inti pekerjaan ini adalah membangun hubungan, negosiasi, dan kehadiran fisik di pameran dagang, sehingga sangat bergantung pada pertimbangan manusia.",
+                        "recommendation": "Gunakan alat bantu seperti basis data supplier dan penjadwalan pertemuan otomatis; pencarian awal dapat dibantu scraping direktori supplier, tetapi penjajakan tetap manual."
+                    }
+                ]
+            },
+            "prompt_tokens": 638,
+            "completion_tokens": 113
+        },
+        {
+            "cache_key": "cbc2857daa3ce79e2cb4a9678692a626220adee5f52838ef19d7740489af9fef",
+            "stage": "analysis",
+            "prompt_version": "f8db199a0a69",
+            "response": {
+                "assessments": [
+                    {
+                        "activity_code": "ACT-0010",
+                        "automation_level": "high",
+                        "reason": "Pekerjaan berulang dengan aturan penamaan jelas dan data terstruktur (nomor transaksi), hampir tanpa keputusan manusia.",
+                        "recommendation": "Otomasi OCR untuk ekstraksi nomor transaksi dan penamaan file otomatis, lalu simpan ke folder digital via integrasi sistem."
+                    },
+                    {
+                        "activity_code": "ACT-0025",
+                        "automation_level": "high",
+                        "reason": "Langkah memindai dan menyimpan dokumen berulang dengan aturan pengelompokan per pelanggan yang jelas dan dapat didigitalkan.",
+                        "recommendation": "Gunakan OCR dan RPA untuk memindai, mengenali nama pelanggan, dan menyimpan file otomatis ke folder per pelanggan."
+                    },
+                    {
+                        "activity_code": "ACT-0040",
+                        "automation_level": "high",
+                        "reason": "Proses pemindaian dan penamaan file bersifat rutin dengan aturan jelas dan data supplier terstruktur, minim keputusan manusia.",
+                        "recommendation": "Terapkan OCR dan integrasi sistem untuk ekstraksi data PO/faktur serta pengarsipan otomatis ke folder per supplier."
+                    },
+                    {
+                        "activity_code": "ACT-0055",
+                        "automation_level": "high",
+                        "reason": "Aktivitas pengumpulan, pemindaian, dan penyimpanan dokumen karyawan berulang dengan aturan penamaan dan folder yang jelas.",
+                        "recommendation": "Otomasi OCR dan RPA untuk memindai dokumen, mengenali jenis dan nama karyawan, lalu menyimpan ke folder personalia otomatis."
+                    }
+                ]
+            },
+            "prompt_tokens": 1043,
+            "completion_tokens": 376
+        },
+        {
+            "cache_key": "cc756c909e9e66bcce83dce4639f1a7d9fe240832024f3735027bb223cc60406",
+            "stage": "analysis",
+            "prompt_version": "f8db199a0a69",
+            "response": {
+                "assessments": [
+                    {
+                        "activity_code": "ACT-0007",
+                        "automation_level": "high",
+                        "reason": "Pekerjaan berulang dengan aturan pencocokan yang jelas dan data terstruktur dari rekening bank serta jurnal kas, hampir tanpa keputusan manusia.",
+                        "recommendation": "Otomasi rekonsiliasi bank via RPA/integrasi API: unduh mutasi otomatis, cocokkan transaksi dengan jurnal, dan hasilkan daftar selisih untuk ditindaklanjuti."
+                    },
+                    {
+                        "activity_code": "ACT-0022",
+                        "automation_level": "high",
+                        "reason": "Pencocokan transfer dengan tagihan bersifat berulang, aturan penandaan status jelas, dan datanya terstruktur sehingga minim keputusan manusia.",
+                        "recommendation": "Bangun modul rekonsiliasi pembayaran otomatis yang mencocokkan transfer masuk ke tagihan dan memperbarui status lunas, kurang bayar, atau belum dibayar."
+                    },
+                    {
+                        "activity_code": "ACT-0037",
+                        "automation_level": "high",
+                        "reason": "Perbandingan faktur, PO, dan bukti penerimaan barang mengikuti aturan tiga arah yang jelas dengan data terstruktur, sehingga dapat diotomasi hampir penuh.",
+                        "recommendation": "Terapkan otomasi three-way matching berbasis OCR dan integrasi sistem untuk membandingkan faktur, PO, dan penerimaan barang serta menandai ketidaksesuaian."
+                    },
+                    {
+                        "activity_code": "ACT-0052",
+                        "automation_level": "high",
+                        "reason": "Pencocokan formulir lembur dengan data absensi bersifat berulang dan berbasis aturan jelas pada data terstruktur, tanpa perlu pertimbangan manusia.",
+                        "recommendation": "Otomasi pencocokan lembur dengan absensi melalui integrasi sistem HR dan absensi, lalu hasilkan laporan otomatis ketidaksesuaian untuk verifikasi."
+                    }
+                ]
+            },
+            "prompt_tokens": 881,
+            "completion_tokens": 444
+        },
+        {
+            "cache_key": "cdf48a517f70ea2168e4ba2e3de6a7e54523cbb9ae3a5ca319e7d8b48649ca64",
+            "stage": "analysis",
+            "prompt_version": "f8db199a0a69",
+            "response": {
+                "assessments": [
+                    {
+                        "activity_code": "ACT-0005",
+                        "automation_level": "medium",
+                        "reason": "Pemeriksaan kelengkapan nota dan kesesuaian kebijakan bisa diotomasi dengan OCR dan validasi aturan, tetapi keputusan menyetujui atau mengembalikan masih memerlukan penanganan pengecualian dan persetujuan manusia.",
+                        "recommendation": "Gunakan OCR untuk ekstraksi nota dan sistem validasi kebijakan otomatis yang menandai pengecualian, lalu alur persetujuan digital untuk keputusan akhir."
+                    },
+                    {
+                        "activity_code": "ACT-0029",
+                        "automation_level": "medium",
+                        "reason": "Perhitungan dampak margin dan pengecekan kebijakan dapat diotomasi, namun persetujuan diskon di luar ketentuan memerlukan pertimbangan dan persetujuan manusia atas pengecualian.",
+                        "recommendation": "Bangun kalkulator dampak margin otomatis dan alur persetujuan digital berjenjang untuk permintaan diskon di luar ketentuan."
+                    }
+                ]
+            },
+            "prompt_tokens": 725,
+            "completion_tokens": 249
+        },
+        {
+            "cache_key": "d5f0806f6d6867d4e80763f53dca7f4c98821b14fab0d46050a47a68b139a22e",
+            "stage": "analysis",
+            "prompt_version": "f8db199a0a69",
+            "response": {
+                "assessments": [
+                    {
+                        "activity_code": "ACT-0006",
+                        "automation_level": "low",
+                        "reason": "Inti aktivitas adalah diskusi dan negosiasi penyebab pembengkakan biaya serta kesepakatan langkah penghematan, sehingga memerlukan pertimbangan dan keputusan manusia.",
+                        "recommendation": "Gunakan alat bantu otomasi notulen rapat dan penyusunan agenda berbasis data realisasi anggaran untuk mempersingkat persiapan rapat."
+                    },
+                    {
+                        "activity_code": "ACT-0039",
+                        "automation_level": "low",
+                        "reason": "Rapat menilai kualitas dan ketepatan supplier lalu memutuskan pembinaan atau penggantian, yang menuntut pertimbangan dan negosiasi manusia.",
+                        "recommendation": "Otomasi penyusunan skor kinerja supplier dan laporan ringkas sebelum rapat sebagai bahan pendukung keputusan."
+                    },
+                    {
+                        "activity_code": "ACT-0045",
+                        "automation_level": "low",
+                        "reason": "Aktivitas berfokus pada koordinasi dan penyelarasan prioritas antar tim yang membutuhkan komunikasi dan kesepakatan manusia.",
+                        "recommendation": "Gunakan penjadwalan rapat otomatis dan notulen otomatis untuk mengurangi beban administratif koordinasi."
+                    }
+                ]
+            },
+            "prompt_tokens": 787,
+            "completion_tokens": 296
+        },
+        {
+            "cache_key": "db85cbeab95b20eb030342bc2e0bfdbdd170e4de715074275bb8fe7f65fe5a1d",
+            "stage": "analysis",
+            "prompt_version": "f8db199a0a69",
+            "response": {
+                "assessments": [
+                    {
+                        "activity_code": "ACT-0001",
+                        "automation_level": "high",
+                        "reason": "Pekerjaan mengetik ulang data terstruktur dari invoice kertas/PDF ke sistem akuntansi bersifat berulang dengan aturan jelas dan minim keputusan manusia.",
+                        "recommendation": "Terapkan OCR plus RPA untuk mengekstrak data invoice dan mengisi sistem akuntansi secara otomatis, dengan validasi otomatis untuk field wajib."
+                    },
+                    {
+                        "activity_code": "ACT-0016",
+                        "automation_level": "high",
+                        "reason": "Penyalinan pesanan dari WhatsApp, telepon, dan catatan salesman ke sistem penjualan bersifat berulang dan berbasis data terstruktur dengan aturan input yang jelas.",
+                        "recommendation": "Gunakan chatbot atau form digital terintegrasi untuk menangkap pesanan dan RPA untuk memasukkan data ke sistem penjualan secara otomatis."
+                    },
+                    {
+                        "activity_code": "ACT-0031",
+                        "automation_level": "high",
+                        "reason": "Mengetik ulang formulir permintaan pembelian yang datanya terstruktur ke sistem pembelian adalah pekerjaan berulang dengan aturan jelas dan minim pengecualian.",
+                        "recommendation": "Digitalkan formulir permintaan pembelian dan gunakan integrasi sistem atau RPA untuk memindahkan data ke sistem pembelian secara otomatis."
+                    },
+                    {
+                        "activity_code": "ACT-0046",
+                        "automation_level": "high",
+                        "reason": "Pendataan karyawan baru dari formulir dan dokumen ke sistem HR bersifat berulang, datanya terstruktur, dan hampir tidak memerlukan keputusan manusia.",
+                        "recommendation": "Terapkan OCR untuk KTP/NPWP dan RPA atau integrasi API untuk mengisi data karyawan baru ke sistem HR secara otomatis."
+                    }
+                ]
+            },
+            "prompt_tokens": 872,
+            "completion_tokens": 416
+        },
+        {
+            "cache_key": "e0581415ebf78e0975cf8b13168204939737337e9158a9d3b8e4156fabf942ec",
+            "stage": "analysis",
+            "prompt_version": "f8db199a0a69",
+            "response": {
+                "assessments": [
+                    {
+                        "activity_code": "ACT-0012",
+                        "automation_level": "low",
+                        "reason": "Inti pekerjaan adalah interaksi langsung, penjelasan kontekstual, dan membangun hubungan dengan auditor, sehingga sangat bergantung pada kehadiran dan pertimbangan manusia.",
+                        "recommendation": "Gunakan alat bantu seperti repositori dokumen terpusat dan checklist persiapan audit otomatis untuk mempercepat penyiapan dokumen pendukung."
+                    }
+                ]
+            },
+            "prompt_tokens": 638,
+            "completion_tokens": 108
+        },
+        {
+            "cache_key": "f3743bef3f9f711943cf54e705d47436435ce864a0c733a70a998636928a71ca",
+            "stage": "analysis",
+            "prompt_version": "f8db199a0a69",
+            "response": {
+                "assessments": [
+                    {
+                        "activity_code": "ACT-0028",
+                        "automation_level": "high",
+                        "reason": "Pertanyaan berulang dengan jawaban mirip yang diambil dari daftar harga dan laporan stok terstruktur, sehingga hampir tanpa keputusan manusia.",
+                        "recommendation": "Bangun chatbot WhatsApp/email berbasis data harga, stok, dan promo yang menjawab otomatis pertanyaan toko."
+                    },
+                    {
+                        "activity_code": "ACT-0058",
+                        "automation_level": "high",
+                        "reason": "Sebagian besar jawaban memakai kalimat yang sama dan informasinya terstruktur, sehingga dapat diotomasi dengan aturan jelas.",
+                        "recommendation": "Terapkan auto-reply email dan chatbot status lamaran yang menarik data dari sistem rekrutmen serta template jawaban."
+                    }
+                ]
+            },
+            "prompt_tokens": 726,
+            "completion_tokens": 186
+        },
+        {
+            "cache_key": "027c3801cad6c6f68fd78552d720c1e34f7f65d81530c5fab6061b99a233f6c8",
+            "stage": "conclusion",
+            "prompt_version": "9095c81b4fca",
+            "response": {
+                "summary": "Potensi otomasi terbesar pada peran ini terletak pada aktivitas menjawab pertanyaan harga dan stok dari toko, yang menyerap porsi waktu kerja paling besar dan sangat cocok diotomasi. Aktivitas pemeriksaan permintaan diskon khusus juga menyisakan ruang penghematan yang berarti dengan tingkat otomasi menengah. Sementara itu, presentasi produk ke calon pelanggan besar hanya memberi manfaat otomasi yang kecil karena sifatnya yang sangat bergantung pada interaksi manusia. Secara keseluruhan, sebagian besar beban rutin peran ini dapat dialihkan ke sistem sehingga waktu dapat difokuskan pada aktivitas bernilai tinggi.",
+                "priorities": [
+                    {
+                        "code": "ACT-0028",
+                        "reason": "Memberi penghematan FTE terbesar dengan level otomasi tinggi, sehingga paling layak dikerjakan lebih dulu."
+                    },
+                    {
+                        "code": "ACT-0029",
+                        "reason": "Penghematan FTE cukup besar dengan level otomasi menengah, cocok sebagai prioritas berikutnya."
+                    },
+                    {
+                        "code": "ACT-0030",
+                        "reason": "Manfaat penghematannya kecil dan level otomasi rendah, sehingga paling akhir diprioritaskan."
+                    }
+                ]
+            },
+            "prompt_tokens": 737,
+            "completion_tokens": 273
+        },
+        {
+            "cache_key": "067471516032a0d219cad8b0ccae2c4e2a48adf8b2bdd41a8f9999deb38bc43c",
+            "stage": "conclusion",
+            "prompt_version": "9095c81b4fca",
+            "response": {
+                "summary": "Potensi otomasi terbesar pada lingkup ini terletak pada pemeriksaan pengajuan reimbursement karyawan, yang menyumbang porsi penghematan waktu paling besar dibanding aktivitas lain. Aktivitas rekap pengeluaran operasional mingguan juga menjanjikan karena sifatnya yang rutin dan sangat mungkin diotomasi. Sementara itu, pembahasan realisasi anggaran dengan kepala departemen relatif kecil potensinya karena masih membutuhkan penilaian manusia. Secara keseluruhan, sebagian besar beban kerja dapat diringankan melalui otomasi bertahap pada aktivitas yang bersifat berulang.",
+                "priorities": [
+                    {
+                        "code": "ACT-0005",
+                        "reason": "Memberikan penghematan FTE terbesar sehingga paling layak diotomasi lebih dulu meski level otomasinya menengah."
+                    },
+                    {
+                        "code": "ACT-0004",
+                        "reason": "Aktivitas rutin dengan level otomasi tinggi dan penghematan FTE yang signifikan, cocok dikerjakan setelah prioritas utama."
+                    },
+                    {
+                        "code": "ACT-0006",
+                        "reason": "Potensi penghematannya kecil dan level otomasinya rendah karena masih memerlukan diskusi dengan manusia."
+                    }
+                ]
+            },
+            "prompt_tokens": 731,
+            "completion_tokens": 273
+        },
+        {
+            "cache_key": "0b367954d3af85da6ff775bb095e045ad5336a6d42458e997382297e98b2062c",
+            "stage": "conclusion",
+            "prompt_version": "9095c81b4fca",
+            "response": {
+                "summary": "Bagi karyawan di lingkup Finance ini, potensi otomasi terbesar terletak pada aktivitas pengiriman email pengingat tagihan ke toko, yang menyumbang penghematan waktu paling besar dan sangat cocok diotomasi. Pemeriksaan limit kredit toko juga menyimpan potensi berarti dengan tingkat otomasi menengah, sementara penagihan langsung ke toko yang menunggak paling kecil peluangnya karena sifatnya yang menuntut pendekatan personal. Secara keseluruhan, sebagian besar beban kerja rutin di sini dapat dialihkan ke sistem, sehingga waktu karyawan bisa lebih difokuskan pada penanganan kasus yang benar-benar membutuhkan pertimbangan manusia.",
+                "priorities": [
+                    {
+                        "code": "ACT-0013",
+                        "reason": "Memberi penghematan FTE terbesar dan tingkat otomasinya tinggi sehingga paling layak dikerjakan lebih dulu."
+                    },
+                    {
+                        "code": "ACT-0014",
+                        "reason": "Volume kerjanya besar dengan penghematan FTE cukup signifikan dan otomasi menengah yang masih realistis."
+                    },
+                    {
+                        "code": "ACT-0015",
+                        "reason": "Penghematannya paling kecil dan sifat pekerjaannya sulit diotomasi karena butuh penanganan langsung."
+                    }
+                ]
+            },
+            "prompt_tokens": 736,
+            "completion_tokens": 288
+        },
+        {
+            "cache_key": "0c083eef8cfb6a4ab94e6e930c4a0687104ba2cc9412c3b911acab4b07906b97",
+            "stage": "conclusion",
+            "prompt_version": "9095c81b4fca",
+            "response": {
+                "summary": "Potensi otomasi terbesar pada lingkup ini terletak pada aktivitas pencocokan faktur supplier dengan PO dan penerimaan barang, yang menyumbang penghematan waktu paling besar dan sangat layak diotomasi. Aktivitas penyusunan rencana pembelian mingguan juga menjanjikan penghematan yang berarti dengan tingkat otomasi tinggi. Sementara itu, rapat evaluasi kinerja supplier hanya memberi manfaat otomasi yang kecil sehingga bukan prioritas utama.",
+                "priorities": [
+                    {
+                        "code": "ACT-0037",
+                        "reason": "Memberikan penghematan FTE terbesar dengan level otomasi tinggi, sehingga paling layak dikerjakan lebih dulu."
+                    },
+                    {
+                        "code": "ACT-0038",
+                        "reason": "Penghematan FTE cukup besar dan berlevel otomasi tinggi, cocok sebagai prioritas berikutnya."
+                    },
+                    {
+                        "code": "ACT-0039",
+                        "reason": "Penghematan FTE sangat kecil dan level otomasi rendah, sehingga paling akhir diprioritaskan."
+                    }
+                ]
+            },
+            "prompt_tokens": 739,
+            "completion_tokens": 230
+        },
+        {
+            "cache_key": "132223962728ba8b0dcc551210645cd74f1c7fcfab8cdd7d095eb1e495df5868",
+            "stage": "conclusion",
+            "prompt_version": "9095c81b4fca",
+            "response": {
+                "summary": "Potensi otomasi terbesar di departemen Sales terkonsentrasi pada aktivitas administratif rutin yang berulang, terutama penanganan pertanyaan harga dan stok, entri pesanan, serta pencocokan pembayaran. Sebagian besar aktivitas berkarakter high automation ini menyumbang penghematan terbesar, sementara aktivitas lapangan seperti kunjungan dan negosiasi hanya memberi dampak kecil. Artinya, fokus awal sebaiknya pada digitalisasi alur transaksi dan pelaporan agar tim dapat mengalihkan waktu ke aktivitas bernilai jual tinggi.",
+                "priorities": [
+                    {
+                        "code": "ACT-0028",
+                        "reason": "Memberi penghematan terbesar dengan level otomasi tinggi untuk pertanyaan rutin toko."
+                    },
+                    {
+                        "code": "ACT-0016",
+                        "reason": "Entri pesanan bervolume tinggi dan berulang, cocok diotomasi penuh."
+                    },
+                    {
+                        "code": "ACT-0022",
+                        "reason": "Pencocokan pembayaran berlevel tinggi dan menghemat waktu signifikan."
+                    },
+                    {
+                        "code": "ACT-0019",
+                        "reason": "Pelaporan harian dapat diotomasi tinggi dengan penghematan yang jelas."
+                    },
+                    {
+                        "code": "ACT-0025",
+                        "reason": "Penyimpanan dokumen berlevel tinggi dan mudah distandardisasi."
+                    }
+                ]
+            },
+            "prompt_tokens": 1596,
+            "completion_tokens": 304
+        },
+        {
+            "cache_key": "1dd7fcbcd74a0f51db7de6cd27bcac037d8c0a6b5770eb1af9cd0a244a990511",
+            "stage": "conclusion",
+            "prompt_version": "9095c81b4fca",
+            "response": {
+                "summary": "Potensi otomasi terbesar pada lingkup ini terletak pada aktivitas pemindaian dan pengarsipan bukti transaksi, yang menyumbang penghematan terbesar dan sangat cocok diotomasi. Penyusunan proyeksi arus kas mingguan juga menjanjikan karena sifatnya berulang dan terstruktur. Sementara itu, pendampingan pemeriksaan auditor hanya memberi manfaat kecil sehingga sebaiknya ditangani belakangan. Secara keseluruhan, sebagian besar beban kerja dapat diringankan melalui otomasi bertahap.",
+                "priorities": [
+                    {
+                        "code": "ACT-0010",
+                        "reason": "Memberi penghematan terbesar dengan level otomasi tinggi karena prosesnya berulang dan berbasis dokumen."
+                    },
+                    {
+                        "code": "ACT-0011",
+                        "reason": "Bersifat rutin dan terstruktur sehingga penghematannya signifikan dengan level otomasi tinggi."
+                    },
+                    {
+                        "code": "ACT-0012",
+                        "reason": "Manfaat penghematannya kecil dan membutuhkan penilaian manusia, jadi paling rendah prioritasnya."
+                    }
+                ]
+            },
+            "prompt_tokens": 868,
+            "completion_tokens": 248
+        },
+        {
+            "cache_key": "33b85f158fc3eeb5f4ab09b331a2760dbbe468ca7a5f2ff420b465782f3d1163",
+            "stage": "conclusion",
+            "prompt_version": "9095c81b4fca",
+            "response": {
+                "summary": "Pada lingkup karyawan Purchasing ini, potensi otomasi terbesar terletak pada aktivitas korespondensi rutin dengan supplier, yang menyumbang porsi penghematan waktu paling besar dan sudah berada pada level otomasi tinggi. Aktivitas administratif dokumen impor juga menyisakan ruang perbaikan, meski sifatnya lebih kompleks dan bergantung pada validasi manual. Sementara itu, rapat koordinasi lintas fungsi relatif kecil peluang otomasinya karena masih membutuhkan interaksi manusia. Secara keseluruhan, fokus pada aktivitas yang paling rutin dan terstruktur akan memberi dampak penghematan paling signifikan bagi beban kerja unit ini.",
+                "priorities": [
+                    {
+                        "code": "ACT-0043",
+                        "reason": "Memberi penghematan FTE terbesar dengan level otomasi tinggi sehingga paling cepat dan layak dieksekusi."
+                    },
+                    {
+                        "code": "ACT-0044",
+                        "reason": "Menyumbang penghematan berikutnya dengan level otomasi menengah melalui digitalisasi alur dokumen."
+                    },
+                    {
+                        "code": "ACT-0045",
+                        "reason": "Peluang penghematannya kecil dan sifatnya kolaboratif sehingga paling rendah prioritasnya."
+                    }
+                ]
+            },
+            "prompt_tokens": 737,
+            "completion_tokens": 275
+        },
+        {
+            "cache_key": "555871eee3abf77d8c8d9d295e06d236cf22026d6a29969898da7777208f3d48",
+            "stage": "conclusion",
+            "prompt_version": "9095c81b4fca",
+            "response": {
+                "summary": "Potensi otomasi terbesar pada lingkup ini berada di aktivitas administratif yang bersifat rutin dan berulang, terutama pemasukan permintaan pembelian ke sistem yang menawarkan penghematan paling besar dengan tingkat otomasi tinggi. Perbandingan penawaran supplier juga cukup menjanjikan karena volumenya besar meski otomasinya baru sebagian. Sementara itu, negosiasi harga dengan supplier tetap membutuhkan peran manusia sehingga kontribusi otomasinya kecil. Secara keseluruhan, sebagian besar beban kerja dapat dialihkan ke sistem, sehingga karyawan bisa lebih fokus pada aktivitas bernilai strategis.",
+                "priorities": [
+                    {
+                        "code": "ACT-0031",
+                        "reason": "Memberikan penghematan terbesar dengan level otomasi tinggi karena sifatnya rutin dan mudah distandarkan."
+                    },
+                    {
+                        "code": "ACT-0032",
+                        "reason": "Volume kerjanya besar dan penghematannya signifikan meski otomasi baru pada level menengah."
+                    },
+                    {
+                        "code": "ACT-0033",
+                        "reason": "Tetap memerlukan pertimbangan manusia sehingga penghematan dan kelayakan otomasinya paling rendah."
+                    }
+                ]
+            },
+            "prompt_tokens": 729,
+            "completion_tokens": 262
+        },
+        {
+            "cache_key": "64b51d4845802113397fca494f31e3f4066df04ed6d3c58aa3e93238fa2e31ff",
+            "stage": "conclusion",
+            "prompt_version": "9095c81b4fca",
+            "response": {
+                "summary": "Potensi otomasi terbesar pada lingkup ini berada di aktivitas pemrosesan pembayaran ke supplier, yang menyumbang penghematan waktu kerja paling besar dibanding aktivitas lain. Aktivitas input invoice ke sistem akuntansi juga menjanjikan karena sifatnya sudah sangat terstruktur dan mudah diotomasi. Sementara itu, penyelesaian selisih tagihan dengan supplier relatif kecil potensinya karena masih membutuhkan penilaian manusia. Secara keseluruhan, sebagian besar beban kerja rutin di lingkup ini dapat dialihkan ke otomasi, sehingga waktu karyawan bisa lebih difokuskan pada pekerjaan yang bernilai tambah.",
+                "priorities": [
+                    {
+                        "code": "ACT-0002",
+                        "reason": "Memberikan penghematan FTE terbesar sehingga paling layak diotomasi lebih dulu meski level otomasinya menengah."
+                    },
+                    {
+                        "code": "ACT-0001",
+                        "reason": "Level otomasi tinggi dan penghematan FTE cukup besar, cocok dikerjakan setelah aktivitas pembayaran."
+                    },
+                    {
+                        "code": "ACT-0003",
+                        "reason": "Potensi penghematannya kecil dan level otomasi rendah, sehingga menjadi prioritas terakhir."
+                    }
+                ]
+            },
+            "prompt_tokens": 866,
+            "completion_tokens": 273
+        },
+        {
+            "cache_key": "6982558a17f2a6c12553a971577be39a98771bbee7556122d25a2385a83884f4",
+            "stage": "conclusion",
+            "prompt_version": "9095c81b4fca",
+            "response": {
+                "summary": "Potensi otomasi terbesar di PT ABC terkonsentrasi pada pekerjaan administratif dan keuangan yang bersifat berulang serta sudah matang untuk diotomasi, terutama rekonsiliasi keuangan, input data manual, dan pengarsipan dokumen yang tersebar di banyak departemen. Sebagian besar beban kerja tersebut berada pada level otomasi tinggi, sehingga penghematan terbesar dapat diraih dengan menstandarkan proses lintas departemen terlebih dahulu. Setelah fondasi itu, penanganan pertanyaan pelanggan dan penyusunan laporan rutin menjadi gelombang berikutnya yang nilainya tetap signifikan. Sementara itu, aktivitas yang menuntut negosiasi, pendampingan lapangan, dan interaksi langsung sebaiknya diprioritaskan belakangan karena manfaat otomasinya kecil.",
+                "priorities": [
+                    {
+                        "code": "financial_reconciliation",
+                        "reason": "Penghematan FTE paling besar dan seluruh aktivitasnya berada pada level otomasi tinggi di semua departemen."
+                    },
+                    {
+                        "code": "manual_data_entry",
+                        "reason": "Beban kerja besar dengan level otomasi tinggi dan dampaknya menyebar ke seluruh departemen."
+                    },
+                    {
+                        "code": "document_scanning_archiving",
+                        "reason": "Aktivitas berulang bervolume tinggi dengan level otomasi tinggi dan penghematan yang besar."
+                    },
+                    {
+                        "code": "customer_inquiry_response",
+                        "reason": "Memberi penghematan signifikan dengan level otomasi tinggi pada proses layanan pelanggan rutin."
+                    },
+                    {
+                        "code": "report_compilation",
+                        "reason": "Penyusunan laporan rutin bersifat terstruktur, berlevel otomasi tinggi, dan mencakup banyak departemen."
+                    }
+                ]
+            },
+            "prompt_tokens": 3534,
+            "completion_tokens": 385
+        },
+        {
+            "cache_key": "7596e9633c59763f98c64d41cb0d963096bf33e83ac8c70a5db0553e044961a8",
+            "stage": "conclusion",
+            "prompt_version": "9095c81b4fca",
+            "response": {
+                "summary": "Potensi otomasi terbesar pada lingkup ini terletak pada aktivitas penyimpanan dokumen pelanggan yang memiliki level otomasi tinggi dan menyumbang penghematan waktu paling besar. Aktivitas penyusunan usulan program promo bulanan juga cukup layak diotomasi pada tingkat menengah, sementara kunjungan rutin ke toko bersifat sulit diotomasi sehingga manfaatnya kecil. Secara keseluruhan, sebagian besar beban kerja masih bersifat manual, sehingga fokus pada digitalisasi administrasi akan memberi dampak paling nyata.",
+                "priorities": [
+                    {
+                        "code": "ACT-0025",
+                        "reason": "Level otomasi tinggi dengan penghematan FTE terbesar di antara aktivitas lain."
+                    },
+                    {
+                        "code": "ACT-0026",
+                        "reason": "Level otomasi menengah dan penghematan FTE cukup berarti untuk dikerjakan berikutnya."
+                    },
+                    {
+                        "code": "ACT-0027",
+                        "reason": "Meski volumenya besar, level otomasi rendah sehingga penghematan FTE kecil."
+                    }
+                ]
+            },
+            "prompt_tokens": 735,
+            "completion_tokens": 236
+        },
+        {
+            "cache_key": "771e6f5aa9d90a2c0f2051ac2bafb83680dbd18a88c6571cf9d6e780c8ec743d",
+            "stage": "conclusion",
+            "prompt_version": "9095c81b4fca",
+            "response": {
+                "summary": "Potensi otomasi terbesar pada lingkup ini terletak pada aktivitas pencocokan pembayaran toko dengan tagihan, yang menyumbang sebagian besar penghematan waktu kerja. Aktivitas penyusunan rute kunjungan salesman juga cukup layak diotomasi karena sifatnya yang berulang dan terstruktur. Sementara itu, negosiasi kerja sama dengan jaringan minimarket hanya memberi manfaat otomasi yang kecil karena sangat bergantung pada penilaian manusia. Prioritas sebaiknya diarahkan pada aktivitas administratif rutin terlebih dahulu.",
+                "priorities": [
+                    {
+                        "code": "ACT-0022",
+                        "reason": "Memberikan penghematan FTE terbesar dengan level otomasi tinggi, sehingga paling layak dikerjakan lebih dulu."
+                    },
+                    {
+                        "code": "ACT-0023",
+                        "reason": "Bersifat rutin dan terstruktur dengan level otomasi tinggi serta penghematan yang cukup berarti."
+                    },
+                    {
+                        "code": "ACT-0024",
+                        "reason": "Meski bervolume sama, aktivitas ini berlevel otomasi rendah dan penghematannya paling kecil."
+                    }
+                ]
+            },
+            "prompt_tokens": 736,
+            "completion_tokens": 251
+        },
+        {
+            "cache_key": "8b8479599f353de121c485b685233cc2dca896794f4ae02b9ad6f9e856c250fa",
+            "stage": "conclusion",
+            "prompt_version": "9095c81b4fca",
+            "response": {
+                "summary": "Potensi otomasi terbesar pada lingkup ini berada di aktivitas penggajian dan rekap absensi, yang keduanya sudah matang untuk diotomasi sehingga menyumbang sebagian besar penghematan waktu kerja. Aktivitas pelatihan karyawan relatif kecil manfaatnya karena tingkat otomasinya rendah. Secara keseluruhan, sebagian besar beban kerja rutin administratif dapat dikurangi secara signifikan, sehingga waktu bisa dialihkan ke pekerjaan yang lebih bernilai.",
+                "priorities": [
+                    {
+                        "code": "ACT-0050",
+                        "reason": "Memberikan penghematan FTE terbesar dengan level otomasi tinggi, sehingga paling layak dikerjakan lebih dulu."
+                    },
+                    {
+                        "code": "ACT-0049",
+                        "reason": "Level otomasi tinggi dengan penghematan FTE besar dan prosesnya rutin sehingga cepat diimplementasikan."
+                    },
+                    {
+                        "code": "ACT-0051",
+                        "reason": "Dapat diotomasi sebagian, namun manfaat penghematannya paling kecil dibanding aktivitas lain."
+                    }
+                ]
+            },
+            "prompt_tokens": 725,
+            "completion_tokens": 230
+        },
+        {
+            "cache_key": "90e7fad11f5807bdb85e58b214b831ec7f3ee5993b1e6562f49b3fe74b2ef666",
+            "stage": "conclusion",
+            "prompt_version": "9095c81b4fca",
+            "response": {
+                "summary": "Potensi otomasi terbesar pada lingkup ini terletak pada aktivitas pemantauan stok bahan baku dan kemasan, yang menyumbang porsi terbesar dari total beban kerja dan penghematan yang bisa diraih. Setelah itu, penyusunan laporan pembelian bulanan per supplier menawarkan penghematan yang cukup berarti dengan tingkat otomasi yang tinggi sehingga relatif cepat diwujudkan. Sementara itu, audit ke pabrik supplier hanya memberi penghematan kecil karena sifat pekerjaannya yang sulit diotomasi. Secara keseluruhan, sebagian besar penghematan dapat dicapai dengan memprioritaskan dua aktivitas rutin tersebut lebih dulu.",
+                "priorities": [
+                    {
+                        "code": "ACT-0035",
+                        "reason": "Memberi penghematan terbesar karena beban kerjanya paling besar dan sebagian prosesnya dapat diotomasi."
+                    },
+                    {
+                        "code": "ACT-0034",
+                        "reason": "Level otomasi tinggi dengan penghematan yang signifikan, sehingga cepat dan layak dikerjakan lebih dulu."
+                    },
+                    {
+                        "code": "ACT-0036",
+                        "reason": "Penghematannya paling kecil dan sifat pekerjaannya sulit diotomasi, jadi diprioritaskan terakhir."
+                    }
+                ]
+            },
+            "prompt_tokens": 868,
+            "completion_tokens": 279
+        },
+        {
+            "cache_key": "a93b092b62b2aed0c21be82391713fc6b8ec6db4fd41254f0761b9c73ec9db52",
+            "stage": "conclusion",
+            "prompt_version": "9095c81b4fca",
+            "response": {
+                "summary": "Potensi otomasi terbesar di departemen Finance terkonsentrasi pada aktivitas transaksional rutin seperti rekonsiliasi bank, pengarsipan bukti transaksi, dan pelaporan pajak yang sudah matang untuk diotomasi. Sebagian besar penghematan berasal dari pekerjaan bervolume tinggi dengan tingkat otomasi tinggi, sementara aktivitas yang bersifat koordinasi dan pengambilan keputusan tetap memerlukan peran manusia. Artinya, fokus awal pada otomasi proses keuangan inti akan memberi dampak terbesar terhadap efisiensi tim.",
+                "priorities": [
+                    {
+                        "code": "ACT-0007",
+                        "reason": "Memberikan penghematan terbesar dengan tingkat otomasi tinggi pada proses rekonsiliasi rutin."
+                    },
+                    {
+                        "code": "ACT-0010",
+                        "reason": "Aktivitas pengarsipan bervolume tinggi dan sepenuhnya dapat diotomasi."
+                    },
+                    {
+                        "code": "ACT-0008",
+                        "reason": "Penyusunan laporan pajak bulanan bersifat berulang dan cocok diotomasi penuh."
+                    },
+                    {
+                        "code": "ACT-0002",
+                        "reason": "Pemrosesan pembayaran supplier menyumbang penghematan besar meski otomasi sedang."
+                    },
+                    {
+                        "code": "ACT-0013",
+                        "reason": "Email pengingat tagihan mudah diotomasi dengan penghematan yang berarti."
+                    }
+                ]
+            },
+            "prompt_tokens": 1616,
+            "completion_tokens": 319
+        },
+        {
+            "cache_key": "b15124c578f6d57aefa7ac8cddcead4dc94294f71cb53187ef6917793a0151b7",
+            "stage": "conclusion",
+            "prompt_version": "9095c81b4fca",
+            "response": {
+                "summary": "Potensi otomasi terbesar pada lingkup ini terletak pada penyusunan laporan penjualan harian per area, yang menyumbang porsi penghematan waktu paling besar dibanding aktivitas lain. Aktivitas ini juga paling siap diotomasi karena sifatnya berulang dan berbasis data. Menyiapkan penawaran harga untuk toko baru menyusul sebagai kandidat berikutnya dengan tingkat otomasi menengah, sementara pelatihan salesman baru di lapangan kurang cocok diotomasi karena sangat bergantung pada interaksi langsung. Secara keseluruhan, fokus pada aktivitas administratif yang rutin akan memberi dampak penghematan paling signifikan bagi peran ini.",
+                "priorities": [
+                    {
+                        "code": "ACT-0019",
+                        "reason": "Memberi penghematan FTE terbesar dan memiliki level otomasi tinggi karena bersifat rutin dan berbasis data."
+                    },
+                    {
+                        "code": "ACT-0020",
+                        "reason": "Penghematan FTE cukup berarti dengan level otomasi menengah sehingga masih layak diotomasi setelah laporan harian."
+                    },
+                    {
+                        "code": "ACT-0021",
+                        "reason": "Penghematan FTE paling kecil dan level otomasi rendah karena bergantung pada interaksi langsung di lapangan."
+                    }
+                ]
+            },
+            "prompt_tokens": 734,
+            "completion_tokens": 288
+        },
+        {
+            "cache_key": "bf65e347d93d48bb90723dfddc053e9f60e163b03f792dc4a2d57bb97f7c636c",
+            "stage": "conclusion",
+            "prompt_version": "9095c81b4fca",
+            "response": {
+                "summary": "Potensi otomasi terbesar pada lingkup ini berada pada tugas-tugas administratif rutin yang bersifat terstruktur, terutama penyusunan jadwal shift dan pencocokan data lembur dengan absensi, yang keduanya dapat diotomasi pada level tinggi. Sebagian besar penghematan waktu berasal dari dua aktivitas tersebut, sementara penanganan keluhan dan konflik karyawan hanya menyumbang sedikit karena sifatnya yang sangat bergantung pada pertimbangan manusia. Artinya, fokus otomasi sebaiknya diarahkan ke pekerjaan berbasis data dan pola, bukan ke interaksi personal yang membutuhkan penilaian dan empati.",
+                "priorities": [
+                    {
+                        "code": "ACT-0053",
+                        "reason": "Memberikan penghematan FTE terbesar dengan level otomasi tinggi karena bersifat terjadwal dan berbasis aturan."
+                    },
+                    {
+                        "code": "ACT-0052",
+                        "reason": "Pencocokan data lembur dengan absensi sangat terstruktur sehingga penghematan FTE-nya besar dan cepat direalisasikan."
+                    },
+                    {
+                        "code": "ACT-0054",
+                        "reason": "Penanganan keluhan dan konflik bersifat personal dengan otomasi rendah, sehingga penghematannya kecil dan sebaiknya tidak diprioritaskan."
+                    }
+                ]
+            },
+            "prompt_tokens": 738,
+            "completion_tokens": 285
+        },
+        {
+            "cache_key": "c3f714abe45987985979ef0c335b720de99173f952f171555320a109ea6b72f2",
+            "stage": "conclusion",
+            "prompt_version": "9095c81b4fca",
+            "response": {
+                "summary": "Bagi peran ini, potensi otomasi terbesar terletak pada aktivitas entri pesanan toko ke sistem penjualan, yang menyumbang porsi penghematan terbesar karena sifatnya sangat rutin dan dapat diotomasi sepenuhnya. Aktivitas retur barang dan penanganan komplain toko juga menyisakan ruang penghematan, namun karena masih membutuhkan pertimbangan manusia, dampaknya lebih kecil. Secara keseluruhan, sebagian besar beban kerja peran ini dapat dialihkan ke otomasi, sehingga waktu yang tersisa bisa difokuskan pada interaksi bernilai tambah dengan toko.",
+                "priorities": [
+                    {
+                        "code": "ACT-0016",
+                        "reason": "Memberikan penghematan terbesar dengan level otomasi tinggi karena prosesnya rutin dan terstruktur."
+                    },
+                    {
+                        "code": "ACT-0017",
+                        "reason": "Menyumbang penghematan berikutnya dan sebagian besar langkahnya dapat distandarkan untuk otomasi."
+                    },
+                    {
+                        "code": "ACT-0018",
+                        "reason": "Penghematannya paling kecil karena penanganan komplain masih memerlukan penilaian manusia."
+                    }
+                ]
+            },
+            "prompt_tokens": 735,
+            "completion_tokens": 262
+        },
+        {
+            "cache_key": "cd437e744433ccdba60b8be9a26b6657e259e6abac74683b88230b34114e91ef",
+            "stage": "conclusion",
+            "prompt_version": "9095c81b4fca",
+            "response": {
+                "summary": "Potensi otomasi terbesar pada lingkup ini terletak pada digitalisasi dokumen pembelian, yang menyerap porsi waktu kerja paling besar dan menawarkan penghematan tertinggi dengan tingkat otomasi yang tinggi. Sementara itu, aktivitas penelusuran dan pemeriksaan supplier baru hanya memberi penghematan kecil karena sifatnya yang masih sangat manual. Artinya, prioritas utama adalah mengalihkan pekerjaan administratif pembelian ke proses digital, sedangkan aktivitas terkait supplier sebaiknya dioptimalkan belakangan. Dengan begitu, sebagian besar beban kerja rutin dapat dikurangi secara signifikan.",
+                "priorities": [
+                    {
+                        "code": "ACT-0040",
+                        "reason": "Memberi penghematan FTE terbesar dengan level otomasi tinggi, sehingga paling layak dikerjakan lebih dulu."
+                    },
+                    {
+                        "code": "ACT-0041",
+                        "reason": "Penghematannya kecil dan otomasinya rendah, namun tetap dapat disederhanakan setelah inisiatif utama."
+                    },
+                    {
+                        "code": "ACT-0042",
+                        "reason": "Sifat pekerjaannya manual dan penghematannya terbatas, jadi paling akhir untuk diotomasi."
+                    }
+                ]
+            },
+            "prompt_tokens": 730,
+            "completion_tokens": 263
+        },
+        {
+            "cache_key": "d321c5776f6c9ba6662fbe8cd6d3f667269d348987fa47110ad794b311a1cded",
+            "stage": "conclusion",
+            "prompt_version": "9095c81b4fca",
+            "response": {
+                "priorities": [
+                    {
+                        "code": "ACT-0046",
+                        "reason": "Aktivitas ini memiliki penghematan FTE terbesar dan level otomasi tinggi, sehingga paling layak diotomasi lebih dulu."
+                    },
+                    {
+                        "code": "ACT-0047",
+                        "reason": "Penghematan FTE moderat dengan level otomasi menengah, cocok sebagai prioritas berikutnya setelah aktivitas berotomasi tinggi."
+                    },
+                    {
+                        "code": "ACT-0048",
+                        "reason": "Meski menyita waktu cukup besar, level otomasinya rendah dan penghematan FTE paling kecil sehingga paling akhir diprioritaskan."
+                    }
+                ],
+                "summary": "Potensi otomasi terbesar pada lingkup ini terletak pada aktivitas pendataan administratif karyawan baru yang berlevel otomasi tinggi dan menyumbang penghematan waktu paling besar. Penyiapan kontrak kerja juga cukup menjanjikan karena sebagian besar langkahnya dapat distandarkan dan dibantu sistem. Sementara itu, aktivitas wawancara kandidat menyita banyak waktu namun paling sulit diotomasi karena sangat bergantung pada penilaian manusia. Secara keseluruhan, fokus pada proses administrasi kepegawaian akan memberi dampak penghematan paling signifikan bagi beban kerja unit ini."
+            },
+            "prompt_tokens": 730,
+            "completion_tokens": 284
+        },
+        {
+            "cache_key": "d5a237c6b62a7aeaa7669d39eefbf2bbbd712d0a604ffbbe415a9ce83e4419d3",
+            "stage": "conclusion",
+            "prompt_version": "9095c81b4fca",
+            "response": {
+                "summary": "Potensi otomasi terbesar di departemen HR terkonsentrasi pada aktivitas administrasi rutin berlevel otomasi tinggi, terutama penggajian, komunikasi pelamar, penjadwalan shift, dan pendataan karyawan. Sebagian besar penghematan berasal dari tugas-tugas yang bersifat berulang dan berbasis data, sehingga dapat dialihkan ke sistem tanpa banyak penyesuaian proses. Sementara itu, aktivitas yang menuntut interaksi manusia seperti wawancara, pelatihan, dan penanganan konflik memiliki potensi otomasi paling kecil. Artinya, prioritas transformasi sebaiknya difokuskan pada otomasi administrasi inti lebih dulu, lalu aktivitas bernuansa manusia ditingkatkan efisiensinya secara bertahap.",
+                "priorities": [
+                    {
+                        "code": "ACT-0050",
+                        "reason": "Penghematan FTE terbesar dengan level otomasi tinggi, cocok dijadikan prioritas utama."
+                    },
+                    {
+                        "code": "ACT-0058",
+                        "reason": "Volume penghematan besar dan prosesnya berulang sehingga cepat diotomasi."
+                    },
+                    {
+                        "code": "ACT-0053",
+                        "reason": "Penjadwalan shift bersifat terstruktur dan memberi penghematan signifikan."
+                    },
+                    {
+                        "code": "ACT-0046",
+                        "reason": "Pendataan karyawan baru rutin dan berlevel otomasi tinggi dengan penghematan baik."
+                    },
+                    {
+                        "code": "ACT-0052",
+                        "reason": "Pencocokan data lembur dengan absensi mudah diotomasi dan menghemat waktu cukup besar."
+                    }
+                ]
+            },
+            "prompt_tokens": 1473,
+            "completion_tokens": 357
+        },
+        {
+            "cache_key": "e20952885212d11a0d3d912d22ec87cdb7dfbbce5c13a4882df15a694c9ebd27",
+            "stage": "conclusion",
+            "prompt_version": "9095c81b4fca",
+            "response": {
+                "summary": "Potensi otomasi terbesar di departemen Purchasing terkonsentrasi pada aktivitas administratif transaksional yang bersifat berulang, terutama pencocokan faktur dengan PO dan penerimaan barang, korespondensi pengiriman ke supplier, serta penginputan permintaan pembelian. Sebagian besar aktivitas tersebut sudah berada pada level otomasi tinggi sehingga dapat diotomasi dengan risiko implementasi relatif rendah. Sebaliknya, aktivitas yang menuntut penilaian manusia seperti negosiasi harga, audit pabrik, dan penjajakan supplier baru hanya menyumbang penghematan kecil. Artinya, fokus transformasi digital sebaiknya diarahkan pada digitalisasi alur dokumen dan integrasi data pembelian agar penghematan terbesar dapat direalisasikan lebih cepat.",
+                "priorities": [
+                    {
+                        "code": "ACT-0037",
+                        "reason": "Menyumbang penghematan terbesar dengan level otomasi tinggi sehingga paling layak dikerjakan lebih dulu."
+                    },
+                    {
+                        "code": "ACT-0043",
+                        "reason": "Aktivitas berkala berlevel otomasi tinggi dengan penghematan besar dan mudah distandarkan."
+                    },
+                    {
+                        "code": "ACT-0031",
+                        "reason": "Penginputan permintaan pembelian berulang dan berlevel otomasi tinggi, cocok untuk integrasi sistem."
+                    },
+                    {
+                        "code": "ACT-0040",
+                        "reason": "Digitalisasi dokumen menjadi fondasi bagi otomasi aktivitas pembelian lain dengan penghematan signifikan."
+                    },
+                    {
+                        "code": "ACT-0035",
+                        "reason": "Pemantauan stok berlevel otomasi menengah namun volumenya besar sehingga penghematannya menarik."
+                    }
+                ]
+            },
+            "prompt_tokens": 1584,
+            "completion_tokens": 380
+        },
+        {
+            "cache_key": "e21305f107fba9405be03ac7ff316d0c184b18245c5dcae701df73125cfcaacc",
+            "stage": "conclusion",
+            "prompt_version": "9095c81b4fca",
+            "response": {
+                "priorities": [
+                    {
+                        "code": "ACT-0058",
+                        "reason": "Penghematan FTE terbesar dengan level otomasi tinggi, paling layak dikerjakan lebih dulu."
+                    },
+                    {
+                        "code": "ACT-0059",
+                        "reason": "Penghematan FTE cukup besar dengan level otomasi menengah."
+                    },
+                    {
+                        "code": "ACT-0060",
+                        "reason": "Penghematan FTE kecil dan level otomasi rendah, sehingga diprioritaskan terakhir."
+                    }
+                ],
+                "summary": "Potensi otomasi terbesar pada lingkup ini berada di aktivitas membalas pertanyaan pelamar, yang menyumbang penghematan paling besar dengan level otomasi tinggi. Pengurusan klaim BPJS dan asuransi karyawan juga menyisakan ruang penghematan yang cukup berarti meski otomasinya baru sebagian. Sementara itu, sosialisasi kebijakan perusahaan hanya memberi manfaat kecil karena sifat pekerjaannya masih banyak memerlukan sentuhan manusia. Secara keseluruhan, sebagian besar beban waktu dapat diringankan dengan memfokuskan otomasi pada aktivitas administratif yang bersifat berulang."
+            },
+            "prompt_tokens": 733,
+            "completion_tokens": 249
+        },
+        {
+            "cache_key": "eeaae202b0144125c1b60d374e536d0f4f8a105d63553dfb48525d7d411e72e1",
+            "stage": "conclusion",
+            "prompt_version": "9095c81b4fca",
+            "response": {
+                "summary": "Potensi otomasi terbesar pada lingkup ini terletak pada pekerjaan rekonsiliasi dan pelaporan rutin yang sifatnya berulang dan berbasis data, sehingga sebagian besar beban manual dapat dialihkan ke sistem. Kedua aktivitas tersebut memiliki tingkat otomasi tinggi dan menyumbang penghematan waktu kerja paling besar. Sebaliknya, aktivitas presentasi ke direksi hanya memberi manfaat otomasi yang sangat kecil karena sifatnya strategis dan menuntut penilaian manusia. Prioritas transformasi sebaiknya difokuskan pada proses yang paling terstandarisasi terlebih dahulu.",
+                "priorities": [
+                    {
+                        "code": "ACT-0007",
+                        "reason": "Memberikan penghematan FTE terbesar dengan tingkat otomasi tinggi karena prosesnya berulang dan berbasis data."
+                    },
+                    {
+                        "code": "ACT-0008",
+                        "reason": "Penyusunan laporan pajak bulanan sangat terstandarisasi dan berotomasi tinggi sehingga layak dikerjakan berikutnya."
+                    },
+                    {
+                        "code": "ACT-0009",
+                        "reason": "Manfaat otomasinya kecil karena presentasi ke direksi menuntut penilaian dan komunikasi manusia."
+                    }
+                ]
+            },
+            "prompt_tokens": 841,
+            "completion_tokens": 264
+        },
+        {
+            "cache_key": "ff60ef98202f0410705893520450d8fb363dc52d654b166457bb3a59b98f0edc",
+            "stage": "conclusion",
+            "prompt_version": "9095c81b4fca",
+            "response": {
+                "priorities": [
+                    {
+                        "code": "ACT-0055",
+                        "reason": "Pengarsipan berkas memiliki level otomasi tinggi dengan penghematan FTE besar, sehingga paling layak dikerjakan lebih dulu."
+                    },
+                    {
+                        "code": "ACT-0056",
+                        "reason": "Penyaringan CV memberi penghematan FTE terbesar dan level otomasi menengah, cocok sebagai prioritas berikutnya."
+                    },
+                    {
+                        "code": "ACT-0057",
+                        "reason": "Pendampingan karyawan baru berotomasi rendah dan penghematannya kecil, jadi paling akhir diprioritaskan."
+                    }
+                ],
+                "summary": "Potensi otomasi terbesar pada lingkup ini berada di aktivitas administrasi dan penyaringan berkas yang bersifat repetitif. Pengarsipan berkas karyawan menonjol karena level otomasinya tinggi dan menyumbang penghematan waktu paling besar, disusul penyaringan CV pelamar. Sebaliknya, pendampingan karyawan baru di hari pertama kurang cocok diotomasi karena sifatnya interpersonal. Secara keseluruhan, sebagian besar beban kerja dapat diringankan melalui otomasi administrasi, sementara aktivitas yang menuntut sentuhan manusia tetap dipertahankan."
+            },
+            "prompt_tokens": 732,
+            "completion_tokens": 272
+        },
+        {
+            "cache_key": "d3d7cea52053fefe3559e4ccc589d4b4a920d38379dd48a5e49f4932398488f9",
+            "stage": "grouping",
+            "prompt_version": "681a72eea7dc",
+            "response": {
+                "groups": [
+                    {
+                        "code": "manual_data_entry",
+                        "name": "Input data manual",
+                        "description": "Mengetik ulang data dari dokumen kertas, PDF, atau pesan ke dalam sistem secara satu per satu.",
+                        "activity_codes": [
+                            "ACT-0001",
+                            "ACT-0016",
+                            "ACT-0031",
+                            "ACT-0046"
+                        ]
+                    },
+                    {
+                        "code": "document_scanning_archiving",
+                        "name": "Pemindaian dan pengarsipan dokumen",
+                        "description": "Memindai dokumen transaksi atau personalia, memberi nama file, lalu menyimpannya di arsip digital dan fisik.",
+                        "activity_codes": [
+                            "ACT-0010",
+                            "ACT-0025",
+                            "ACT-0040",
+                            "ACT-0055"
+                        ]
+                    },
+                    {
+                        "code": "report_compilation",
+                        "name": "Penyusunan laporan dan rekap",
+                        "description": "Menarik data dari sistem, mengolahnya di Excel, dan menyusun laporan atau rekap ringkasan untuk manajer.",
+                        "activity_codes": [
+                            "ACT-0004",
+                            "ACT-0019",
+                            "ACT-0034",
+                            "ACT-0049"
+                        ]
+                    },
+                    {
+                        "code": "financial_reconciliation",
+                        "name": "Rekonsiliasi dan pencocokan data keuangan",
+                        "description": "Mencocokkan transaksi, tagihan, atau data antar sumber dan menelusuri selisih yang ditemukan.",
+                        "activity_codes": [
+                            "ACT-0007",
+                            "ACT-0022",
+                            "ACT-0037",
+                            "ACT-0052"
+                        ]
+                    },
+                    {
+                        "code": "payment_processing",
+                        "name": "Pemrosesan pembayaran",
+                        "description": "Menyiapkan dan menjalankan pembayaran ke pihak eksternal berdasarkan tagihan yang telah disetujui.",
+                        "activity_codes": [
+                            "ACT-0002"
+                        ]
+                    },
+                    {
+                        "code": "tax_reporting",
+                        "name": "Pelaporan pajak",
+                        "description": "Menghitung dan melaporkan kewajiban pajak perusahaan melalui aplikasi pajak.",
+                        "activity_codes": [
+                            "ACT-0008"
+                        ]
+                    },
+                    {
+                        "code": "financial_forecasting",
+                        "name": "Penyusunan proyeksi keuangan",
+                        "description": "Menyusun perkiraan arus kas atau anggaran berdasarkan rencana penerimaan dan pembayaran.",
+                        "activity_codes": [
+                            "ACT-0011"
+                        ]
+                    },
+                    {
+                        "code": "expense_verification",
+                        "name": "Verifikasi pengajuan biaya",
+                        "description": "Memeriksa kelengkapan dan kesesuaian pengajuan biaya atau diskon dengan kebijakan sebelum disetujui.",
+                        "activity_codes": [
+                            "ACT-0005",
+                            "ACT-0029"
+                        ]
+                    },
+                    {
+                        "code": "credit_limit_review",
+                        "name": "Pemeriksaan limit kredit pelanggan",
+                        "description": "Mengecek sisa limit dan riwayat pembayaran pelanggan untuk memutuskan kelayakan pengiriman pesanan.",
+                        "activity_codes": [
+                            "ACT-0014"
+                        ]
+                    },
+                    {
+                        "code": "stakeholder_negotiation",
+                        "name": "Negosiasi dengan pihak eksternal",
+                        "description": "Bernegosiasi langsung dengan supplier atau pelanggan mengenai harga, tagihan, dan syarat kerja sama.",
+                        "activity_codes": [
+                            "ACT-0003",
+                            "ACT-0015",
+                            "ACT-0024",
+                            "ACT-0033"
+                        ]
+                    },
+                    {
+                        "code": "management_meeting",
+                        "name": "Rapat koordinasi dan evaluasi",
+                        "description": "Memimpin atau mengikuti rapat untuk membahas anggaran, kinerja, dan koordinasi lintas departemen.",
+                        "activity_codes": [
+                            "ACT-0006",
+                            "ACT-0039",
+                            "ACT-0045"
+                        ]
+                    },
+                    {
+                        "code": "executive_presentation",
+                        "name": "Presentasi kepada direksi dan pelanggan besar",
+                        "description": "Mempresentasikan laporan atau produk secara langsung kepada direksi maupun calon pelanggan besar.",
+                        "activity_codes": [
+                            "ACT-0009",
+                            "ACT-0030"
+                        ]
+                    },
+                    {
+                        "code": "audit_support",
+                        "name": "Pendampingan audit dan pemeriksaan",
+                        "description": "Mendampingi auditor atau pemeriksa dan menyiapkan dokumen pendukung yang diminta.",
+                        "activity_codes": [
+                            "ACT-0012"
+                        ]
+                    },
+                    {
+                        "code": "routine_email_blast",
+                        "name": "Pengiriman email rutin berpola",
+                        "description": "Mengirim email dengan format hampir sama secara massal dan mencatat balasan yang masuk.",
+                        "activity_codes": [
+                            "ACT-0013",
+                            "ACT-0043"
+                        ]
+                    },
+                    {
+                        "code": "customer_inquiry_response",
+                        "name": "Penanganan pertanyaan rutin pelanggan",
+                        "description": "Membalas pertanyaan pelanggan atau pelamar dengan jawaban berpola dari daftar acuan.",
+                        "activity_codes": [
+                            "ACT-0028",
+                            "ACT-0058"
+                        ]
+                    },
+                    {
+                        "code": "complaint_handling",
+                        "name": "Penanganan komplain dan konflik",
+                        "description": "Menerima keluhan, menengahi masalah, dan mencari solusi bersama pihak terkait.",
+                        "activity_codes": [
+                            "ACT-0018",
+                            "ACT-0054"
+                        ]
+                    },
+                    {
+                        "code": "return_processing",
+                        "name": "Pemrosesan retur barang",
+                        "description": "Memverifikasi pengajuan retur dan mengatur proses pengembalian barang dari pelanggan.",
+                        "activity_codes": [
+                            "ACT-0017"
+                        ]
+                    },
+                    {
+                        "code": "sales_offer_preparation",
+                        "name": "Penyusunan penawaran dan program promosi",
+                        "description": "Menghitung harga, diskon, dan program promosi lalu menyusun usulan untuk disetujui manajer.",
+                        "activity_codes": [
+                            "ACT-0020",
+                            "ACT-0026"
+                        ]
+                    },
+                    {
+                        "code": "field_coaching",
+                        "name": "Pelatihan dan pendampingan lapangan",
+                        "description": "Mendampingi dan melatih karyawan baru secara langsung di lapangan atau saat orientasi.",
+                        "activity_codes": [
+                            "ACT-0021",
+                            "ACT-0051",
+                            "ACT-0057"
+                        ]
+                    },
+                    {
+                        "code": "route_scheduling",
+                        "name": "Penyusunan jadwal dan rute kerja",
+                        "description": "Mengatur jadwal kunjungan atau shift kerja dengan mempertimbangkan wilayah, prioritas, dan ketersediaan orang.",
+                        "activity_codes": [
+                            "ACT-0023",
+                            "ACT-0053"
+                        ]
+                    },
+                    {
+                        "code": "field_visit",
+                        "name": "Kunjungan rutin ke pelanggan",
+                        "description": "Mengunjungi toko atau pelanggan secara rutin untuk menjaga hubungan dan memeriksa penataan produk.",
+                        "activity_codes": [
+                            "ACT-0027"
+                        ]
+                    },
+                    {
+                        "code": "supplier_sourcing",
+                        "name": "Pencarian dan penjajakan supplier",
+                        "description": "Mencari calon supplier baru dan menjajaki peluang kerja sama melalui pameran atau diskusi awal.",
+                        "activity_codes": [
+                            "ACT-0042"
+                        ]
+                    },
+                    {
+                        "code": "supplier_evaluation",
+                        "name": "Penilaian dan pemeriksaan supplier",
+                        "description": "Memeriksa sampel, pabrik, atau penawaran supplier untuk menilai kualitas dan kelayakan.",
+                        "activity_codes": [
+                            "ACT-0032",
+                            "ACT-0036",
+                            "ACT-0041"
+                        ]
+                    },
+                    {
+                        "code": "inventory_monitoring",
+                        "name": "Pemantauan stok dan perencanaan pembelian",
+                        "description": "Mengecek stok gudang dan menyusun rencana kebutuhan pembelian berdasarkan rencana produksi.",
+                        "activity_codes": [
+                            "ACT-0035",
+                            "ACT-0038"
+                        ]
+                    },
+                    {
+                        "code": "import_document_handling",
+                        "name": "Pengurusan dokumen impor",
+                        "description": "Menyiapkan dan memeriksa dokumen impor serta berkoordinasi dengan agen bea cukai.",
+                        "activity_codes": [
+                            "ACT-0044"
+                        ]
+                    },
+                    {
+                        "code": "contract_preparation",
+                        "name": "Penyusunan kontrak kerja",
+                        "description": "Menyusun kontrak kerja dari template sesuai jabatan dan ketentuan, lalu mengirimkannya untuk ditandatangani.",
+                        "activity_codes": [
+                            "ACT-0047"
+                        ]
+                    },
+                    {
+                        "code": "candidate_interviewing",
+                        "name": "Wawancara dan penyaringan kandidat",
+                        "description": "Mewawancarai atau menyaring berkas pelamar untuk menilai kecocokan dengan kualifikasi lowongan.",
+                        "activity_codes": [
+                            "ACT-0048",
+                            "ACT-0056"
+                        ]
+                    },
+                    {
+                        "code": "payroll_processing",
+                        "name": "Perhitungan penggajian",
+                        "description": "Menghitung komponen gaji, potongan, dan pajak karyawan berdasarkan data absensi.",
+                        "activity_codes": [
+                            "ACT-0050"
+                        ]
+                    },
+                    {
+                        "code": "employee_claim_handling",
+                        "name": "Pengurusan klaim karyawan",
+                        "description": "Membantu pengajuan klaim BPJS dan asuransi karyawan serta memantau prosesnya hingga selesai.",
+                        "activity_codes": [
+                            "ACT-0059"
+                        ]
+                    },
+                    {
+                        "code": "policy_socialization",
+                        "name": "Sosialisasi kebijakan perusahaan",
+                        "description": "Menyampaikan kebijakan baru perusahaan kepada karyawan secara tatap muka dan menjawab pertanyaan.",
+                        "activity_codes": [
+                            "ACT-0060"
+                        ]
+                    }
+                ]
+            },
+            "prompt_tokens": 4868,
+            "completion_tokens": 1880
+        }
+    ]
+}
