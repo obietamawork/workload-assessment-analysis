@@ -7,6 +7,7 @@ use App\Services\Import\WorkloadSheetValidator;
 use App\Services\Import\XlsxReader;
 use PHPUnit\Framework\TestCase;
 use Tests\Support\XlsxBuilder;
+use ZipArchive;
 
 class XlsxReaderTest extends TestCase
 {
@@ -65,6 +66,45 @@ class XlsxReaderTest extends TestCase
 
         $this->expectException(InvalidSpreadsheetException::class);
         $this->expectExceptionMessage('File berisi 3 baris data. Maksimal 2 baris.');
+
+        (new XlsxReader(maxRows: 2))->read($path);
+    }
+
+    public function test_files_that_expand_too_much_are_rejected_before_parsing(): void
+    {
+        $path = $this->build([['activity_id'], ['A']]);
+
+        $this->expectException(InvalidSpreadsheetException::class);
+        $this->expectExceptionMessage('File terlalu besar setelah dibuka. Simpan ulang file hanya dengan data aktivitas.');
+
+        (new XlsxReader(maxUncompressedBytes: 1000))->read($path);
+    }
+
+    public function test_columns_beyond_the_limit_are_not_returned(): void
+    {
+        $path = $this->build([['a', 'b', 'c', 'd', 'e'], [1, 2, 3, 4, 5]]);
+
+        $rows = (new XlsxReader(maxColumns: 3))->read($path);
+
+        $this->assertSame([['a', 'b', 'c'], [1, 2, 3]], $rows);
+    }
+
+    public function test_row_limit_holds_even_when_sheet_metadata_understates_rows(): void
+    {
+        $path = $this->build([['activity_id'], ['A'], ['B'], ['C']]);
+
+        // Make the last <row r="4"> claim to be row 2. Cells keep their own addresses (A4),
+        // so listWorksheetInfo() sees 2 rows while load() still finds 4.
+        $zip = new ZipArchive;
+        $this->assertTrue($zip->open($path));
+        $xml = $zip->getFromName('xl/worksheets/sheet1.xml');
+        $tampered = str_replace('<row r="4"', '<row r="2"', $xml);
+        $this->assertNotSame($xml, $tampered);
+        $zip->addFromString('xl/worksheets/sheet1.xml', $tampered);
+        $zip->close();
+
+        $this->expectException(InvalidSpreadsheetException::class);
+        $this->expectExceptionMessage('File berisi lebih dari 2 baris data. Maksimal 2 baris.');
 
         (new XlsxReader(maxRows: 2))->read($path);
     }
