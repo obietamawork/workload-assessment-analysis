@@ -10,4 +10,6 @@ enum AuditEvent: string
     case Logout = 'logout';
     case ImportSucceeded = 'import.succeeded';
     case ImportFailed = 'import.failed';
+    case AnalysisStarted = 'analysis.started';
+    case AnalysisFinished = 'analysis.finished';
 }
