@@ -141,13 +141,21 @@ class WorkloadImporter
         }
 
         $annualMinutes = $this->calculator->annualMinutes($row->frequency, $row->volume, $row->durationMinutes);
+        $contentHash = Activity::contentHashFor($row->activityName, $row->description);
+        $textChanged = $existed && $activity->content_hash !== $contentHash;
 
         $activity->fill([
             'annual_minutes' => $annualMinutes,
             'fte' => $this->calculator->fte($annualMinutes),
-            'content_hash' => Activity::contentHashFor($row->activityName, $row->description),
+            'content_hash' => $contentHash,
             'last_import_batch_id' => $batch->id,
         ])->save();
+
+        if ($textChanged) {
+            // Sifat pekerjaannya berubah, jadi penilaian AI lama tidak berlaku lagi.
+            // Kalau hanya volume yang berubah, penilaian tetap dan penghematan ikut FTE baru.
+            $activity->analysis()->delete();
+        }
 
         return $existed ? 'updated' : 'created';
     }

@@ -13,6 +13,17 @@ return [
     'months_per_year' => 12,
 
     /*
+    | Asumsi penghematan per level otomasi: bagian FTE yang bisa dihemat.
+    | Diselaraskan dengan rubrik high/medium/low di resources/prompts/analysis.md.
+    */
+
+    'saving_rates' => [
+        'high' => 0.70,
+        'medium' => 0.40,
+        'low' => 0.10,
+    ],
+
+    /*
     | Batas unggahan berkas Excel.
     */
 
