@@ -13,6 +13,7 @@ class RouteProtectionTest extends TestCase
         'GET|HEAD login',
         'POST login',
         'GET|HEAD up',
+        'POST api/v1/login',
     ];
 
     public function test_every_route_requires_login_except_the_allowlist(): void

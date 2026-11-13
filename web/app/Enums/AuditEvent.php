@@ -13,6 +13,8 @@ enum AuditEvent: string
     case AnalysisStarted = 'analysis.started';
     case AnalysisFinished = 'analysis.finished';
     case ExportDownloaded = 'export.downloaded';
+    case TokenCreated = 'token.created';
+    case TokenRevoked = 'token.revoked';
 
     /** Label untuk halaman Log keamanan. */
     public function label(): string
@@ -27,6 +29,8 @@ enum AuditEvent: string
             self::AnalysisStarted => 'Analisis AI dimulai',
             self::AnalysisFinished => 'Analisis AI selesai',
             self::ExportDownloaded => 'Export diunduh',
+            self::TokenCreated => 'Token aplikasi dibuat',
+            self::TokenRevoked => 'Token aplikasi dicabut',
         };
     }
 }
