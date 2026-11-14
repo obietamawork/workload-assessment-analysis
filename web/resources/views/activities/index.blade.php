@@ -1,5 +1,5 @@
 <x-layouts.app title="Aktivitas">
-    <x-page-header title="Aktivitas" description="Semua aktivitas hasil impor beserta penilaian AI-nya. Saring per departemen, level, status, atau grup." />
+    <x-page-header title="Aktivitas" description="Semua aktivitas hasil impor beserta penilaian AI-nya. Saring per departemen, level, status, atau grup, dan klik judul kolom untuk mengurutkan." />
 
     @if ($matchingCount === 0 && ! array_filter($filters, fn ($value) => $value !== null && $value !== ''))
         <x-empty-state message="Belum ada aktivitas. Impor file Excel terlebih dahulu." :href="route('import.create')" action="Impor Excel" />
@@ -7,8 +7,7 @@
         @php($fmt = fn (float $value) => number_format($value, 4, '.', ''))
         @php($field = 'mt-1.5 block w-full rounded-md border border-field bg-white px-3 py-2 text-sm text-ink placeholder:text-muted')
 
-        <x-card>
-            <form method="GET" action="{{ route('activities.index') }}" role="search" aria-label="Saring aktivitas" class="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-12">
+        <x-filter-card :action="route('activities.index')" label="Saring aktivitas" :sorting="$sorting">
                 <label class="block sm:col-span-2 xl:col-span-4">
                     <span class="text-sm font-medium text-ink-soft">Cari</span>
                     <input type="search" name="q" value="{{ $filters['q'] }}" maxlength="100" placeholder="Kode, nama, atau deskripsi" class="{{ $field }}">
@@ -49,12 +48,7 @@
                         @endforeach
                     </select>
                 </label>
-                <div class="flex items-center justify-end gap-2 sm:col-span-2 xl:col-span-12">
-                    <a href="{{ route('activities.index') }}" class="rounded-md border border-line px-4 py-2 text-sm font-semibold text-ink hover:bg-paper">Hapus filter</a>
-                    <button type="submit" class="rounded-md bg-ink px-4 py-2 text-sm font-semibold text-white hover:bg-ink-soft">Terapkan</button>
-                </div>
-            </form>
-        </x-card>
+        </x-filter-card>
 
         <x-card class="mt-6" :title="$matchingCount.' aktivitas'" :description="'Total '.$fmt($totalFte).' FTE, potensi hemat '.$fmt($totalSaving).' FTE'" flush>
             @if ($activities->isEmpty())
@@ -64,13 +58,13 @@
                     <table class="min-w-full text-sm">
                         <thead class="whitespace-nowrap border-b border-line bg-paper text-left text-xs text-muted">
                             <tr>
-                                <th scope="col" class="min-w-64 px-4 py-2.5 font-medium">Aktivitas</th>
-                                <th scope="col" class="px-4 py-2.5 font-medium">Karyawan</th>
+                                <x-sort-header column="name" label="Aktivitas" :sorting="$sorting" class="min-w-64" />
+                                <x-sort-header column="employee" label="Karyawan" :sorting="$sorting" />
                                 <th scope="col" class="px-4 py-2.5 font-medium">Frekuensi</th>
-                                <th scope="col" class="px-4 py-2.5 text-right font-medium">FTE</th>
+                                <x-sort-header column="fte" label="FTE" :sorting="$sorting" align="right" />
                                 <th scope="col" class="px-4 py-2.5 font-medium">Grup</th>
                                 <th scope="col" class="px-4 py-2.5 font-medium">Level</th>
-                                <th scope="col" class="px-4 py-2.5 text-right font-medium">Hemat FTE</th>
+                                <x-sort-header column="saving" label="Hemat FTE" :sorting="$sorting" align="right" />
                             </tr>
                         </thead>
                         <tbody class="divide-y divide-line">
@@ -108,22 +102,7 @@
 
             @if ($activities->hasPages())
                 <x-slot:footer>
-                    <nav class="flex flex-wrap items-center justify-between gap-3" aria-label="Halaman daftar aktivitas">
-                        <span class="text-muted tabular-nums">Menampilkan {{ $activities->firstItem() }}–{{ $activities->lastItem() }} dari {{ $activities->total() }}</span>
-                        <div class="flex items-center gap-2">
-                            @if ($activities->onFirstPage())
-                                <span class="rounded-md border border-line px-3 py-1.5 text-muted opacity-60">Sebelumnya</span>
-                            @else
-                                <a href="{{ $activities->previousPageUrl() }}" class="rounded-md border border-line px-3 py-1.5 font-medium text-ink hover:bg-paper">Sebelumnya</a>
-                            @endif
-                            <span class="px-1 text-muted tabular-nums">Halaman {{ $activities->currentPage() }} dari {{ $activities->lastPage() }}</span>
-                            @if ($activities->hasMorePages())
-                                <a href="{{ $activities->nextPageUrl() }}" class="rounded-md border border-line px-3 py-1.5 font-medium text-ink hover:bg-paper">Berikutnya</a>
-                            @else
-                                <span class="rounded-md border border-line px-3 py-1.5 text-muted opacity-60">Berikutnya</span>
-                            @endif
-                        </div>
-                    </nav>
+                    <x-pagination :paginator="$activities" label="Halaman daftar aktivitas" />
                 </x-slot:footer>
             @endif
         </x-card>

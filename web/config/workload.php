@@ -33,6 +33,14 @@ return [
     ],
 
     /*
+    | Jumlah baris per halaman di daftar aktivitas, grup, karyawan, dan log keamanan.
+    */
+
+    'lists' => [
+        'per_page' => 25,
+    ],
+
+    /*
     | Batas unggahan berkas Excel. Aturan validasi, pesan galat, dan teks halaman membaca angka ini.
     | Kalau max_file_kb dinaikkan, naikkan juga upload_max_filesize di docker/php/php.ini (sekarang 2M),
     | karena PHP menolak file yang lebih besar sebelum Laravel sempat memeriksanya.

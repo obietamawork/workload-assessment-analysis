@@ -11,11 +11,11 @@
                 <table class="min-w-full text-sm">
                     <thead class="whitespace-nowrap border-b border-line bg-paper text-left text-xs text-muted">
                         <tr>
-                            <th scope="col" class="px-4 py-2.5 font-medium">Departemen</th>
-                            <th scope="col" class="px-4 py-2.5 text-right font-medium">Karyawan</th>
-                            <th scope="col" class="px-4 py-2.5 text-right font-medium">Aktivitas</th>
-                            <th scope="col" class="px-4 py-2.5 text-right font-medium">Total FTE</th>
-                            <th scope="col" class="px-4 py-2.5 text-right font-medium">Potensi hemat FTE</th>
+                            <x-sort-header column="name" label="Departemen" :sorting="$sorting" />
+                            <x-sort-header column="employee_count" label="Karyawan" :sorting="$sorting" align="right" />
+                            <x-sort-header column="activity_count" label="Aktivitas" :sorting="$sorting" align="right" />
+                            <x-sort-header column="fte" label="Total FTE" :sorting="$sorting" align="right" />
+                            <x-sort-header column="saving" label="Potensi hemat FTE" :sorting="$sorting" align="right" />
                             <th scope="col" class="px-4 py-2.5 font-medium">Proporsi</th>
                             <th scope="col" class="px-4 py-2.5 font-medium">Kesimpulan AI</th>
                         </tr>
