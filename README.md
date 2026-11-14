@@ -13,7 +13,7 @@ Dua prinsip dipegang di seluruh aplikasi:
 
 ---
 
-## Panduan cepat untuk penguji
+## Panduan cepat
 
 **Kebutuhan:** Docker Desktop (dengan Docker Compose). PHP, Composer, dan Node tidak perlu dipasang di komputer; semuanya berjalan di dalam container. API key AI **tidak** diperlukan untuk mencoba aplikasi.
 
@@ -64,7 +64,7 @@ Akun demo hanya dibuat di lingkungan lokal (`APP_ENV=local`).
 
 ## Fitur
 
-| Fitur di soal | Di aplikasi |
+| Kebutuhan | Di aplikasi |
 |---|---|
 | 1. Login | Login dengan batas percobaan, pesan error umum, dan sesi baru setiap login. Akun demo tercantum di atas. |
 | 2. Import Excel | Halaman **Impor**: unggah `.xlsx` atau pakai dataset contoh. Impor bersifat semua-atau-tidak-sama-sekali, dengan pesan error per baris. |
@@ -158,17 +158,17 @@ Jawaban yang tidak valid diminta ulang, paling banyak 2 kali, dengan menyebutkan
 3. `temperature` 0, `seed` tetap, versi model dikunci, dan cache dipakai.
 4. Grup yang anggotanya mendapat level berbeda diberi tanda "level seragam: tidak" di halaman Grup.
 
-### Hasil evaluasi terhadap kunci jawaban
+### Hasil evaluasi terhadap label acuan
 
-Perintah `docker compose exec app php artisan workload:evaluate` membandingkan hasil AI dengan kunci jawaban dataset contoh (`web/database/data/kunci-jawaban.json`). Hasil run asli:
+Perintah `docker compose exec app php artisan workload:evaluate` membandingkan hasil AI dengan label acuan dataset contoh (`web/database/data/label-acuan.json`): level dan grup yang kami susun sendiri untuk mengukur akurasi. Hasil run asli:
 
 | Ukuran | Hasil |
 |---|---|
 | Level yang cocok | 47 dari 60 (78,3%) |
 | Grup kembar ditemukan utuh | 9 dari 13 |
-| Jumlah grup AI / kunci jawaban | 30 / 32 |
+| Jumlah grup AI / label acuan | 30 / 32 |
 
-Selisih level hampir semuanya di batas medium/high. AI menilai pengarsipan dan email rutin sebagai high, sedangkan kunci jawaban menilainya medium.
+Selisih level hampir semuanya di batas medium/high. AI menilai pengarsipan dan email rutin sebagai high, sedangkan label acuan menilainya medium.
 
 Empat grup kembar yang dipecah AI punya solusi otomasi yang berbeda, dan itu sesuai aturan grouping di prompt:
 - email keluar terjadwal dipisah dari menjawab pertanyaan masuk;
@@ -180,7 +180,7 @@ Empat grup kembar yang dipecah AI punya solusi otomasi yang berbeda, dan itu ses
 
 ## results.json
 
-- **Format persis seperti soal:** `{"activities": [...]}`, dengan field `activity_id`, `automation_level`, `reason`, `recommendation`, `group_id`, `fte`, `estimated_fte_saving`, dan `status`.
+- **Format sesuai spesifikasi:** `{"activities": [...]}`, dengan field `activity_id`, `automation_level`, `reason`, `recommendation`, `group_id`, `fte`, `estimated_fte_saving`, dan `status`.
 - **Isi:** semua aktivitas, diurutkan menurut `activity_id`. `fte` dan `estimated_fte_saving` berupa angka yang dihitung program dan dibulatkan 4 desimal.
 - **Aktivitas yang belum berhasil dianalisis** (`failed` atau `pending`): field hasil AI dan `estimated_fte_saving` bernilai `null`. `group_id` tetap terisi kalau grouping sudah berhasil.
 - **Cara membuat:** lewat tombol di menu **Export laporan**, atau perintah `docker compose exec app php artisan workload:export-results`. Salinannya disimpan di `web/storage/app/private/exports/results.json`. File ini selalu dibuat aplikasi, tidak pernah ditulis manual.
@@ -245,7 +245,7 @@ Prinsip *zero trust* (NIST SP 800-207) diterapkan **di tingkat aplikasi**, ditam
 | **Kebocoran informasi lewat error** | `APP_DEBUG=false` sebagai bawaan, dan pesan error dibuat umum. |
 
 **Yang sengaja tidak dilakukan:**
-- **HTTPS lokal**, karena sertifikat buatan sendiri merepotkan penguji dan emulator. Untuk produksi, wajib pasang HTTPS di depan aplikasi.
+- **HTTPS lokal**, karena sertifikat buatan sendiri merepotkan pemakaian lokal dan emulator. Untuk produksi, wajib pasang HTTPS di depan aplikasi.
 - **Certificate pinning di Flutter**, karena berlebihan untuk aplikasi demo tanpa server publik.
 - **Autentikasi dua faktor dan pembagian peran**, karena hanya ada satu pengguna demo.
 
@@ -260,7 +260,7 @@ docker compose exec app php artisan test
 ```
 
 Ada 199 tes otomatis, mencakup:
-- rumus FTE dengan angka dari kunci jawaban;
+- rumus FTE dengan angka acuan;
 - impor dan file berbahaya;
 - klien AI, validator, retry, cache, dan pemutus;
 - alur analisis lengkap dengan AI palsu yang menjawab sesuai isi permintaan;
@@ -291,7 +291,7 @@ web/                        Aplikasi Laravel 13
   app/Services/Import/      Pembaca .xlsx, validator, importer
   app/Services/Reporting/   Rekap angka, results.json, Excel, PDF
   resources/prompts/        Prompt AI dan JSON Schema-nya
-  database/data/            Dataset contoh, kunci jawaban, snapshot jawaban AI
+  database/data/            Dataset contoh, label acuan, snapshot jawaban AI
   tests/                    199 tes otomatis
 docs/erd/                   ERD (PNG dan Mermaid)
 ```

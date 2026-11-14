@@ -1,8 +1,8 @@
-# Kunci Jawaban Dataset
+# Label Acuan Dataset
 
 File ini untuk pengujian internal kita. Isinya **tidak** masuk ke Excel, tidak diimpor ke aplikasi, dan tidak dikirim ke AI pembuat Excel.
 
-Isinya adalah harapan kita terhadap dataset: grup dan level otomasi yang "seharusnya" muncul, serta FTE hasil rumus. Kunci ini dipakai di dua tempat:
+Isinya adalah harapan kita terhadap dataset: grup dan level otomasi yang "seharusnya" muncul, serta FTE hasil rumus. Label ini dipakai di dua tempat:
 
 - **Fase 3:** menguji apakah rumus FTE di aplikasi menghasilkan angka yang sama dengan kolom FTE di bawah.
 - **Fase 5:** membandingkan hasil grouping dan penilaian AI dengan harapan kita.
