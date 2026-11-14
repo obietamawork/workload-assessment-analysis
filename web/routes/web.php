@@ -32,6 +32,7 @@ Route::middleware('auth')->group(function () {
     Route::post('/import/sample', [ImportController::class, 'storeSample'])->middleware('throttle:10,1,import')->name('import.sample');
 
     // Tombol analisis dibatasi 3 kali per menit supaya biaya AI tidak bisa disalahgunakan.
+    Route::get('/analysis', [AnalysisController::class, 'index'])->name('analysis.index');
     Route::post('/analysis', [AnalysisController::class, 'store'])->middleware('throttle:3,1,analysis')->name('analysis.start');
     Route::get('/analysis/status', [AnalysisController::class, 'status'])->name('analysis.status');
 

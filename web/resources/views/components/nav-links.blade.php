@@ -15,6 +15,7 @@
         ],
         'Data' => [
             ['import.create', 'Impor data', 'import.*', 'upload'],
+            ['analysis.index', 'Analisis AI', 'analysis.*', 'spark'],
             ['export.index', 'Ekspor laporan', 'export.*', 'download'],
         ],
         'Keamanan' => [
@@ -30,6 +31,7 @@
         'building' => '<rect x="4" y="3" width="12" height="14" rx="1"/><path d="M8 7h1M11 7h1M8 10h1M11 10h1M9 17v-3h2v3"/>',
         'person' => '<circle cx="10" cy="7" r="3"/><path d="M4.5 17c0-3 2.5-5 5.5-5s5.5 2 5.5 5"/>',
         'upload' => '<path d="M10 13V4M6.5 7.5 10 4l3.5 3.5M4 13v3h12v-3"/>',
+        'spark' => '<path d="M10 3.5 11.6 8.4 16.5 10l-4.9 1.6L10 16.5l-1.6-4.9L3.5 10l4.9-1.6Z"/>',
         'download' => '<path d="M10 4v9M6.5 9.5 10 13l3.5-3.5M4 13v3h12v-3"/>',
         'shield' => '<path d="M10 3 4.5 5.2V10c0 3.3 2.4 5.7 5.5 6.8 3.1-1.1 5.5-3.5 5.5-6.8V5.2L10 3Z"/>',
     ];

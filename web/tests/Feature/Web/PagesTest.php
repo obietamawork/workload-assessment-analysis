@@ -62,6 +62,7 @@ class PagesTest extends TestCase
             route('employees.index'),
             route('employees.show', 'EMP-001'),
             route('import.create'),
+            route('analysis.index'),
             route('export.index'),
             route('security-log.index'),
         ] as $url) {
@@ -89,6 +90,7 @@ class PagesTest extends TestCase
             route('employees.index'),
             route('employees.show', 'EMP-001'),
             route('import.create'),
+            route('analysis.index'),
             route('export.index'),
             route('security-log.index'),
         ];

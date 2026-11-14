@@ -26,7 +26,7 @@ class NavigationTest extends TestCase
             ->assertSeeInOrder([
                 'Ringkasan', 'Dashboard',
                 'Hasil analisis', 'Aktivitas', 'Grup', 'Departemen', 'Karyawan',
-                'Data', 'Impor data', 'Ekspor laporan',
+                'Data', 'Impor data', 'Analisis AI', 'Ekspor laporan',
                 'Keamanan', 'Log keamanan',
             ])
             ->assertSee('<summary', false)

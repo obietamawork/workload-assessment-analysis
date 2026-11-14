@@ -19,7 +19,7 @@
                     <p class="font-semibold">Impor berhasil: {{ $latest->created_count }} aktivitas baru, {{ $latest->updated_count }} diperbarui, {{ $latest->unchanged_count }} tidak berubah.</p>
                     <p class="mt-1 text-sm">File: {{ $latest->original_name }}</p>
                 </div>
-                <a href="{{ route('dashboard') }}" class="rounded-md bg-ink px-4 py-2 text-sm font-semibold text-white hover:bg-ink-soft">Lanjutkan ke analisis AI</a>
+                <a href="{{ route('analysis.index') }}" class="rounded-md bg-ink px-4 py-2 text-sm font-semibold text-white hover:bg-ink-soft">Lanjutkan ke analisis AI</a>
             </div>
         @else
             <div role="alert" class="mb-6 rounded-lg border border-red-200 bg-red-50 px-5 py-4 text-red-900">
