@@ -283,7 +283,7 @@ Ada 231 tes otomatis, mencakup:
 
 Tes **tidak pernah** memanggil API AI sungguhan, karena semua panggilan dipalsukan (`Http::fake`), jadi aman dari biaya.
 
-Aplikasi Flutter punya 11 tes sendiri (klien API, penyimpanan token, dan alur layar dengan server palsu). Semuanya lulus di Flutter 3.50, dan `flutter analyze` tidak menemukan masalah:
+Aplikasi Flutter punya 16 tes sendiri (klien API, penyimpanan token, alur layar dengan server palsu, serta istilah dan format angka yang sama dengan website). Semuanya lulus di Flutter 3.50, dan `flutter analyze` tidak menemukan masalah. APK-nya juga sudah dicoba di emulator Android 16 (lihat `mobile/README.md`):
 
 ```bash
 cd mobile && flutter test && flutter analyze
