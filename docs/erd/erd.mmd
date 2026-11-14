@@ -31,8 +31,8 @@ erDiagram
         string frequency "daily, weekly, monthly"
         int volume
         int duration_minutes
-        bigint annual_minutes "dihitung program"
-        double fte "dihitung program"
+        bigint annual_minutes "dihitung sistem"
+        double fte "dihitung sistem"
         char content_hash "sha256 nama + deskripsi"
         bigint last_import_batch_id FK "nullable"
     }
@@ -62,7 +62,7 @@ erDiagram
         bigint scope_id "nullable"
         text summary "narasi AI tanpa angka"
         json priorities "kode dan alasan dari AI"
-        char facts_hash "angka program saat ditulis"
+        char facts_hash "angka sistem saat ditulis"
         string source
         string model
         string prompt_version
@@ -96,6 +96,7 @@ erDiagram
         bigint id PK
         bigint user_id FK "nullable"
         string source "upload atau sample"
+        string mode "merge (gabungkan) atau replace (ganti semua data)"
         string original_name
         string status
         int total_rows
