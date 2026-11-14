@@ -61,10 +61,10 @@
             </form>
         </x-card>
 
-        <x-card title="Dataset contoh" description="60 aktivitas PT ABC dari soal." class="xl:col-span-4">
+        <x-card title="Dataset contoh" description="60 aktivitas dari 20 karyawan di 4 departemen." class="xl:col-span-4">
             <form method="POST" action="{{ route('import.sample') }}">
                 @csrf
-                <p class="text-sm text-ink-soft">Belum punya file? Impor dataset contoh untuk mencoba semua fitur.</p>
+                <p class="text-sm text-ink-soft">Belum punya file? Gunakan dataset contoh untuk mencoba semua fitur.</p>
                 <button type="submit" class="mt-4 rounded-md border border-line px-4 py-2 text-sm font-semibold text-ink hover:bg-paper">Pakai dataset contoh</button>
             </form>
         </x-card>

@@ -31,7 +31,7 @@ class WorkloadReportTest extends TestCase
         return app(WorkloadReport::class);
     }
 
-    public function test_department_totals_match_the_answer_key(): void
+    public function test_department_totals_match_the_expected_values(): void
     {
         $fte = $this->report()->departments()->mapWithKeys(fn (array $d) => [$d['name'] => number_format($d['fte'], 4, '.', '')])->all();
 

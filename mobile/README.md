@@ -16,7 +16,7 @@ Aplikasi Android yang **hanya membaca** dashboard dan hasil analisis AI lewat AP
 - **Token ditolak (kedaluwarsa atau dicabut):** sesi dihapus dan pengguna kembali ke layar login. Logout mencabut token di server.
 - **Rahasia:** tidak ada rahasia di dalam aplikasi. Kunci AI hanya ada di server.
 - **Build produksi:** alamat server dikunci saat build, dan **HTTP polos ditolak**.
-- **Build demo** untuk penguji: alamat server diisi di layar login, dan HTTP diizinkan supaya bisa memakai server lokal.
+- **Build demo:** alamat server diisi di layar login, dan HTTP diizinkan supaya bisa memakai server lokal.
 
 ## Menjalankan
 

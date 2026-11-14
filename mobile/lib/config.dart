@@ -3,7 +3,7 @@
 /// Build produksi: alamat server dikunci saat build dan wajib HTTPS:
 ///   flutter build apk --dart-define=API_BASE_URL=https://server-anda.example
 ///
-/// Build demo untuk penguji: alamat server diisi di layar login dan HTTP diizinkan:
+/// Build demo untuk server lokal: alamat server diisi di layar login dan HTTP diizinkan:
 ///   flutter build apk --dart-define=DEMO_BUILD=true
 class AppConfig {
   const AppConfig({required this.fixedBaseUrl, required this.demoBuild});

@@ -10,7 +10,7 @@ class ExportAiCache extends Command
 {
     protected $signature = 'workload:export-ai-cache {--path= : Lokasi file (bawaan: database/data/ai-cache-snapshot.json)}';
 
-    protected $description = 'Simpan jawaban AI yang valid untuk prompt dan model saat ini sebagai snapshot, supaya penguji bisa melihat hasil AI tanpa API key';
+    protected $description = 'Simpan jawaban AI yang valid untuk prompt dan model saat ini sebagai snapshot, supaya hasil AI bisa dilihat tanpa API key';
 
     public function handle(): int
     {

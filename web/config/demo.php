@@ -3,7 +3,7 @@
 return [
 
     /*
-    | Akun demo untuk penguji. Hanya dibuat di luar lingkungan production
+    | Akun demo untuk mencoba aplikasi. Hanya dibuat di luar lingkungan production
     | (lihat DemoUserSeeder) dan hanya ditampilkan di halaman login saat lokal.
     */
 

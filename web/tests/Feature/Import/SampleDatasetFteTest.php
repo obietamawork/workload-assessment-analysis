@@ -26,7 +26,7 @@ class SampleDatasetFteTest extends TestCase
         return number_format($value, 4, '.', '');
     }
 
-    public function test_every_activity_fte_matches_the_answer_key(): void
+    public function test_every_activity_fte_matches_the_expected_values(): void
     {
         $this->assertCount(60, $this->expected['activities']);
 
@@ -35,7 +35,7 @@ class SampleDatasetFteTest extends TestCase
         }
     }
 
-    public function test_employee_department_and_total_fte_match_the_answer_key(): void
+    public function test_employee_department_and_total_fte_match_the_expected_values(): void
     {
         $activities = Activity::with('employee.department')->get();
 

@@ -74,6 +74,41 @@ class PagesTest extends TestCase
         }
     }
 
+    public function test_pages_read_like_a_finished_product_without_assignment_wording(): void
+    {
+        // Aplikasi dipakai sebagai produk sungguhan: tidak boleh ada istilah tugas atau ujian di layar.
+        $activity = $this->act0001();
+        $pages = [
+            route('dashboard'),
+            route('activities.index'),
+            route('activities.show', 'ACT-0001'),
+            route('groups.index'),
+            route('groups.show', $activity->group->code),
+            route('departments.index'),
+            route('departments.show', $activity->employee->department_id),
+            route('employees.index'),
+            route('employees.show', 'EMP-001'),
+            route('import.create'),
+            route('export.index'),
+            route('security-log.index'),
+        ];
+
+        $html = [];
+        foreach ($pages as $url) {
+            $html[$url] = $this->actingAs($this->user)->get($url)->assertOk()->getContent();
+        }
+        auth()->logout();
+        $html[route('login')] = $this->get(route('login'))->assertOk()->getContent();
+
+        foreach ($html as $url => $content) {
+            $this->assertDoesNotMatchRegularExpression(
+                '/\b(soal|penguji|kunci jawaban|readme|latihan|take-home)\b/i',
+                strip_tags($content),
+                "Halaman {$url} memuat istilah tugas atau ujian."
+            );
+        }
+    }
+
     public function test_activity_detail_shows_numbers_and_the_ai_assessment(): void
     {
         $activity = $this->act0001();
@@ -207,12 +242,12 @@ class PagesTest extends TestCase
         // Jawaban utama "berapa beban kerja yang bisa dikurangi" tampil sebagai kalimat.
         $response->assertSee('berpotensi dikurangi');
 
-        // Instruksi 5: dashboard memuat detail aktivitas, termasuk penilaian AI-nya.
+        // Kebutuhan 5: dashboard memuat detail aktivitas, termasuk penilaian AI-nya.
         $response->assertSee('Detail aktivitas')
             ->assertSee(route('activities.show', $top->activity_code), false)
             ->assertSee($top->analysis->reason);
 
-        // Instruksi 4: kesimpulan per departemen terlihat langsung dari dashboard.
+        // Kebutuhan 4: kesimpulan per departemen terlihat langsung dari dashboard.
         $response->assertSee('Kesimpulan per departemen');
         foreach (Department::pluck('name') as $name) {
             $response->assertSee('aria-label="Kesimpulan departemen '.$name.'"', false);

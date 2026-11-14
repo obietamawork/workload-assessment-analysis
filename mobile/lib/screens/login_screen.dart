@@ -113,7 +113,7 @@ class _LoginScreenState extends State<LoginScreen> {
                     ),
                     const SizedBox(height: 16),
                     Text(
-                      'Akun demo ada di README. Aplikasi ini hanya membaca data; impor dan analisis dilakukan di website.',
+                      'Gunakan akun yang sama dengan website. Aplikasi ini hanya membaca data; impor dan analisis dilakukan di website.',
                       style: theme.textTheme.bodySmall,
                       textAlign: TextAlign.center,
                     ),

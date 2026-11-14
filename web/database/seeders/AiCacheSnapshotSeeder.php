@@ -7,7 +7,7 @@ use Illuminate\Database\Seeder;
 
 /**
  * Memuat jawaban AI dari run asli (database/data/ai-cache-snapshot.json) ke cache, supaya
- * penguji tanpa API key tetap bisa melihat hasil AI: setelah impor dataset contoh dan klik
+ * pengguna tanpa API key tetap bisa melihat hasil AI: setelah impor dataset contoh dan klik
  * "Jalankan analisis AI", semua jawaban diambil dari cache tanpa biaya.
  */
 class AiCacheSnapshotSeeder extends Seeder

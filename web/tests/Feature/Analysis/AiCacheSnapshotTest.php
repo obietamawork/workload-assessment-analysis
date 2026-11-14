@@ -22,7 +22,7 @@ class AiCacheSnapshotTest extends TestCase
 
     public function test_a_reviewer_without_an_api_key_still_sees_the_real_ai_results(): void
     {
-        // Resep 7.17: jawaban AI dari run asli disertakan, jadi penguji tidak butuh API key.
+        // Jawaban AI dari run asli disertakan, jadi aplikasi bisa dicoba tanpa API key.
         config(['ai.openrouter.api_key' => null, 'ai.simulate_failure_rate' => 0]);
         Http::preventStrayRequests();
         Sleep::fake();

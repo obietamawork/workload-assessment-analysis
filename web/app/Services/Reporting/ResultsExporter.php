@@ -6,7 +6,7 @@ use App\Enums\AnalysisStatus;
 use App\Models\Activity;
 
 /**
- * Membuat results.json persis seperti format di soal. Angka dihitung program dan dibulatkan
+ * Membuat results.json sesuai format yang ditetapkan (lihat README). Angka dihitung program dan dibulatkan
  * 4 desimal di sini; untuk aktivitas yang belum berhasil dianalisis, field hasil AI bernilai null.
  */
 class ResultsExporter
