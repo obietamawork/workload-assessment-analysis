@@ -1,6 +1,6 @@
 import 'dart:convert';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
@@ -74,6 +74,8 @@ void main() {
 
     expect(store.session?.token, 'tok');
     expect(find.text('16.7836'), findsOneWidget);
+    // Kartu kesimpulan ada di bawah layar. ListView hanya membangun bagian yang terlihat, jadi gulir dulu seperti pengguna.
+    await tester.scrollUntilVisible(find.text('perlu diperbarui'), 300, scrollable: find.byType(Scrollable).first);
     expect(find.text('perlu diperbarui'), findsOneWidget);
     expect(find.textContaining('Potensi otomasi terbesar'), findsOneWidget);
   });
