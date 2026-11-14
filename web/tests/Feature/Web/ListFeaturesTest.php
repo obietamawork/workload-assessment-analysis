@@ -134,7 +134,7 @@ class ListFeaturesTest extends TestCase
 
     public function test_security_log_can_be_filtered_by_event_and_paged(): void
     {
-        foreach (range(1, 6) as $i) {
+        for ($i = 0; $i < 6; $i++) {
             app(AuditLogger::class)->record(AuditEvent::LoginSucceeded, $this->user);
         }
         config(['workload.lists.per_page' => 5]);
@@ -145,6 +145,16 @@ class ListFeaturesTest extends TestCase
         $body = $this->tableBody($this->page(route('security-log.index', ['event' => AuditEvent::ImportSucceeded->value])));
         $this->assertStringContainsString('Impor berhasil', $body);
         $this->assertStringNotContainsString('Berhasil masuk', $body);
+    }
+
+    public function test_an_oversized_page_number_shows_the_last_page_instead_of_an_error(): void
+    {
+        foreach (['9223372036854775807', '99999999999999999999'] as $page) {
+            $this->assertStringContainsString('Halaman 3 dari 3', $this->page(route('activities.index', ['page' => $page])));
+            $this->assertStringContainsString('Fajar', $this->page(route('employees.index', ['page' => $page])));
+            $this->assertStringContainsString('<tbody', $this->page(route('groups.index', ['page' => $page])));
+            $this->assertStringContainsString('<tbody', $this->page(route('security-log.index', ['page' => $page])));
+        }
     }
 
     public function test_search_terms_are_escaped_on_every_list(): void

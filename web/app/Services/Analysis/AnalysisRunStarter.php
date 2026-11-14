@@ -10,6 +10,7 @@ use App\Models\Activity;
 use App\Models\AnalysisRun;
 use App\Models\User;
 use App\Services\AuditLogger;
+use Illuminate\Contracts\Cache\LockTimeoutException;
 use Illuminate\Support\Facades\Cache;
 
 /**
@@ -46,7 +47,21 @@ class AnalysisRunStarter
     public function create(?User $user): AnalysisRun
     {
         // Kunci mencegah dua klik bersamaan sama-sama lolos pemeriksaan "tidak ada run aktif".
-        $run = Cache::lock(self::LOCK, 10)->block(5, function () use ($user) {
+        try {
+            $run = $this->createLocked($user);
+        } catch (LockTimeoutException) {
+            // Kunci dipegang impor yang sedang berjalan (impor besar bisa beberapa detik).
+            throw new AnalysisNotStartedException('Sistem sedang memproses impor data. Coba lagi sebentar lagi.');
+        }
+
+        $this->auditLogger->record(AuditEvent::AnalysisStarted, $user, ['run_id' => $run->id]);
+
+        return $run;
+    }
+
+    private function createLocked(?User $user): AnalysisRun
+    {
+        return Cache::lock(self::LOCK, 10)->block(5, function () use ($user) {
             if (! Activity::exists()) {
                 throw new AnalysisNotStartedException('Belum ada aktivitas. Impor file Excel terlebih dahulu.');
             }
@@ -65,10 +80,6 @@ class AnalysisRunStarter
                 'failed_steps' => 0,
             ]);
         });
-
-        $this->auditLogger->record(AuditEvent::AnalysisStarted, $user, ['run_id' => $run->id]);
-
-        return $run;
     }
 
     /** Run aktif yang tidak memberi kabar lebih dari 15 menit dianggap macet. */

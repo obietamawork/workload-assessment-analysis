@@ -73,6 +73,14 @@ class ImportPageTest extends TestCase
             ->assertSee('Ganti semua data');
     }
 
+    public function test_an_unknown_import_mode_is_rejected(): void
+    {
+        $this->post('/import', ['file' => $this->xlsxUpload(SheetRows::sheet(SheetRows::row())), 'mode' => 'hapus'])
+            ->assertSessionHasErrors(['mode' => 'Pilih cara impor yang tersedia.']);
+
+        $this->assertSame(0, Activity::count());
+    }
+
     public function test_replacing_requires_confirmation(): void
     {
         $this->post('/import/sample');

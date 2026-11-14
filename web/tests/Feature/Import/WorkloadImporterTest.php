@@ -230,6 +230,60 @@ class WorkloadImporterTest extends TestCase
         $this->assertSame(7, Activity::sole()->volume);
     }
 
+    public function test_case_and_spacing_differences_keep_the_stored_employee_and_department(): void
+    {
+        $this->import(XlsxBuilder::make(SheetRows::sheet(SheetRows::row())));
+
+        // Cara tulis berbeda dianggap orang dan departemen yang sama: tidak membuat departemen baru,
+        // tidak memindahkan karyawan, dan tidak mengganti nama yang sudah tersimpan.
+        $batch = $this->import(XlsxBuilder::make(SheetRows::sheet(
+            SheetRows::row(['activity_id' => 'ACT-0002', 'employee_name' => 'FAJAR', 'department' => 'finance']),
+            SheetRows::row(['activity_id' => 'ACT-0003', 'employee_id' => 'EMP-002', 'employee_name' => 'Sari', 'department' => '  FINANCE ']),
+        )));
+
+        $this->assertSame(ImportStatus::Succeeded, $batch->status);
+        $this->assertSame(['Finance'], Department::pluck('name')->all());
+        $fajar = Employee::with('department')->where('employee_code', 'EMP-001')->sole();
+        $this->assertSame(['Fajar', 'Finance'], [$fajar->name, $fajar->department->name]);
+        $this->assertSame(2, $fajar->activities()->count());
+    }
+
+    public function test_the_same_employee_may_be_written_differently_inside_one_file(): void
+    {
+        $batch = $this->import(XlsxBuilder::make(SheetRows::sheet(
+            SheetRows::row(),
+            SheetRows::row(['activity_id' => 'ACT-0002', 'employee_name' => 'fajar', 'department' => 'FINANCE']),
+        )));
+
+        $this->assertSame(ImportStatus::Succeeded, $batch->status);
+        $this->assertSame([1, 1], [Employee::count(), Department::count()]);
+        $this->assertSame('Fajar', Employee::sole()->name);
+    }
+
+    public function test_an_unconfirmed_sample_replacement_is_refused_when_data_exists(): void
+    {
+        $this->import(XlsxBuilder::make(SheetRows::sheet(SheetRows::row(['activity_id' => 'ACT-0500']))));
+
+        // Keputusan diambil di dalam kunci, jadi data yang masuk sesaat sebelumnya tidak ikut terhapus tanpa konfirmasi.
+        $batch = app(WorkloadImporter::class)->import($this->sample(), 'contoh.xlsx', ImportSource::Sample, null, ImportMode::Replace, confirmed: false);
+
+        $this->assertSame(ImportStatus::Failed, $batch->status);
+        $this->assertSame(['Data sudah ada. Centang konfirmasi untuk menggantinya dengan dataset contoh.'], $batch->errors);
+        $this->assertSame(['ACT-0500'], Activity::pluck('activity_code')->all());
+    }
+
+    public function test_an_unexpected_error_while_replacing_rolls_back_and_is_reported(): void
+    {
+        $this->import($this->sample());
+        Activity::creating(fn () => throw new \RuntimeException('Disk penuh.'));
+
+        $batch = $this->importAs(XlsxBuilder::make(SheetRows::sheet(SheetRows::row(['activity_id' => 'ACT-0100']))), ImportMode::Replace);
+
+        $this->assertSame(ImportStatus::Failed, $batch->status);
+        $this->assertSame(['Impor gagal karena kesalahan sistem. Tidak ada data yang diubah.'], $batch->errors);
+        $this->assertSame([60, 20, 4], [Activity::count(), Employee::count(), Department::count()]);
+    }
+
     public function test_activities_missing_from_a_new_file_are_kept(): void
     {
         $this->import($this->sample());

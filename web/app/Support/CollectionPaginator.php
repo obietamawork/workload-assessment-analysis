@@ -15,8 +15,7 @@ final class CollectionPaginator
     public static function paginate(Collection $items, Request $request): LengthAwarePaginator
     {
         $perPage = self::perPage();
-        $page = $request->query('page');
-        $page = is_string($page) && ctype_digit($page) ? max(1, (int) $page) : 1;
+        $page = self::requestedPage($request, self::lastPage($items->count()));
 
         return new LengthAwarePaginator(
             $items->forPage($page, $perPage)->values(),
@@ -30,5 +29,30 @@ final class CollectionPaginator
     public static function perPage(): int
     {
         return max(1, (int) config('workload.lists.per_page', 25));
+    }
+
+    public static function lastPage(int $total): int
+    {
+        return max(1, (int) ceil($total / self::perPage()));
+    }
+
+    /**
+     * Nomor halaman dari URL, selalu di antara 1 dan halaman terakhir. Isi URL tidak dipercaya:
+     * selain angka dianggap halaman 1, dan angka di luar jangkauan (termasuk angka raksasa yang
+     * melebihi batas integer) dibulatkan ke halaman terakhir.
+     */
+    public static function requestedPage(Request $request, int $lastPage): int
+    {
+        $page = $request->query('page');
+
+        if (! is_string($page) || ! ctype_digit($page)) {
+            return 1;
+        }
+
+        if (strlen($page) > 9) {
+            return $lastPage;
+        }
+
+        return min($lastPage, max(1, (int) $page));
     }
 }

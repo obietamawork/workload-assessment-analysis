@@ -4,8 +4,10 @@ namespace Tests\Feature\Web;
 
 use App\Enums\ImportSource;
 use App\Models\User;
+use App\Services\Analysis\AnalysisRunStarter;
 use App\Services\Import\WorkloadImporter;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Sleep;
@@ -58,6 +60,21 @@ class AnalysisPageTest extends TestCase
         $this->actingAs(User::factory()->create())->post(route('analysis.start'), ['from' => 'analysis'])
             ->assertRedirect(route('analysis.index'))
             ->assertSessionHas('status');
+    }
+
+    public function test_starting_while_an_import_holds_the_lock_shows_a_friendly_error(): void
+    {
+        Queue::fake();
+        Sleep::fake(syncWithCarbon: true);
+        app(WorkloadImporter::class)->import(database_path('data/workload_assessment_dataset.xlsx'), 'dataset.xlsx', ImportSource::Sample);
+        $lock = Cache::lock(AnalysisRunStarter::LOCK, 60);
+        $lock->get();
+
+        $this->actingAs(User::factory()->create())->post(route('analysis.start'), ['from' => 'analysis'])
+            ->assertRedirect(route('analysis.index'))
+            ->assertSessionHas('error', 'Sistem sedang memproses impor data. Coba lagi sebentar lagi.');
+
+        $lock->release();
     }
 
     public function test_an_unknown_return_target_goes_to_the_dashboard(): void

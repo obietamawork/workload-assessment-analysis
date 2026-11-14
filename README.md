@@ -102,7 +102,7 @@ Analisis berjalan di **worker** (queue database), jadi website tetap bisa dipaka
 
 | Cara | Yang terjadi |
 |---|---|
-| **Gabungkan** (bawaan) | `activity_id` baru ditambahkan, dan yang sudah ada diperbarui. Data lain tetap. Impor **ditolak seluruhnya** kalau sebuah `activity_id` sudah dipakai karyawan lain, atau `employee_id` sudah terdaftar dengan nama atau departemen lain. Pesannya menyebut baris dan pemilik lamanya, jadi tidak ada data yang tertimpa diam-diam. Ini sesuai aturan "activity_id unik sesuai dataset". |
+| **Gabungkan** (bawaan) | `activity_id` baru ditambahkan, dan yang sudah ada diperbarui (kalau nama atau deskripsinya berubah, aktivitas itu dinilai ulang). Data lain tetap. Beda huruf besar/kecil atau spasi pada nama karyawan dan departemen dianggap sama, dan data yang tersimpan tidak diubah. Impor **ditolak seluruhnya** kalau sebuah `activity_id` sudah dipakai karyawan lain, atau `employee_id` sudah terdaftar dengan nama atau departemen lain. Pesannya menyebut baris dan pemilik lamanya, jadi tidak ada data yang tertimpa diam-diam. Ini sesuai aturan "activity_id unik sesuai dataset". |
 | **Ganti semua data** (wajib dikonfirmasi) | Aktivitas, karyawan, departemen, hasil analisis, grup, dan kesimpulan dihapus, lalu diganti isi file, dalam **satu transaksi**. Kalau file gagal divalidasi, data lama utuh. Riwayat impor, riwayat analisis, log keamanan, dan **cache AI** tetap disimpan, jadi data yang sama tidak dianalisis dan dibayar ulang. |
 
 - **Dataset contoh** tidak pernah dicampur dengan data lain. Kalau sudah ada data, dataset contoh menggantikannya setelah dikonfirmasi.
@@ -273,7 +273,7 @@ Audit dependensi sebelum pengumpulan: `composer audit` tidak menemukan advisori,
 docker compose exec app php artisan test
 ```
 
-Ada 222 tes otomatis, mencakup:
+Ada 231 tes otomatis, mencakup:
 - rumus FTE dengan angka acuan;
 - impor, file berbahaya, dan bentrok data antar-file;
 - klien AI, validator, retry, cache, dan pemutus;
@@ -298,6 +298,8 @@ cd mobile && flutter test && flutter analyze
 - **Mengubah pengaturan model** (misalnya mode berpikir atau `seed`) tidak membuat cache basi. Kosongkan cache untuk menganalisis ulang.
 - **Mengubah huruf besar/kecil atau spasi** pada nama atau deskripsi tetap memicu panggilan AI baru, walaupun penilaian lamanya dipertahankan.
 - **Hanya file `.xlsx`** yang didukung, dengan satu pengguna demo tanpa pembagian peran.
+- **ID membedakan huruf besar/kecil.** `act-0001` dan `ACT-0001` dianggap dua aktivitas berbeda. ID sengaja tidak diubah, supaya `results.json` memakai ID persis seperti di file.
+- **Setelah "Ganti semua data", ID departemen berubah.** Tautan lama seperti `/departments/3` atau layar aplikasi HP yang masih terbuka perlu dimuat ulang dari daftar. Aktivitas, karyawan, dan grup memakai kode, jadi tautannya tetap.
 
 ---
 
@@ -312,6 +314,6 @@ web/                        Aplikasi Laravel 13
   app/Services/Reporting/   Rekap angka, results.json, Excel, PDF
   resources/prompts/        Prompt AI dan JSON Schema-nya
   database/data/            Dataset contoh, label acuan, snapshot jawaban AI
-  tests/                    222 tes otomatis
+  tests/                    231 tes otomatis
 docs/erd/                   ERD (PNG dan Mermaid)
 ```

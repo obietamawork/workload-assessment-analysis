@@ -22,6 +22,7 @@ use Illuminate\Contracts\Cache\LockTimeoutException;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
+use Throwable;
 
 /**
  * Reads, validates and stores an .xlsx file all-or-nothing, and records the
@@ -37,7 +38,12 @@ class WorkloadImporter
         private readonly AnalysisRunStarter $runStarter,
     ) {}
 
-    public function import(string $path, string $originalName, ImportSource $source, ?User $user = null, ImportMode $mode = ImportMode::Merge): ImportBatch
+    /**
+     * @param  bool  $confirmed  untuk mode ganti: pengguna sudah mengonfirmasi bahwa data yang ada boleh dihapus.
+     *                           Diperiksa ulang di dalam kunci, jadi data yang masuk sesaat sebelumnya tidak ikut
+     *                           terhapus tanpa konfirmasi (dipakai dataset contoh).
+     */
+    public function import(string $path, string $originalName, ImportSource $source, ?User $user = null, ImportMode $mode = ImportMode::Merge, bool $confirmed = true): ImportBatch
     {
         $name = Str::limit(basename($originalName), 255, '');
 
@@ -53,16 +59,20 @@ class WorkloadImporter
 
         try {
             // Kunci yang sama dengan tombol analisis: selama impor berjalan, analisis tidak bisa dimulai.
-            return Cache::lock(AnalysisRunStarter::LOCK, 120)->block(10, fn () => $this->save($name, $source, $mode, $user, $result));
+            return Cache::lock(AnalysisRunStarter::LOCK, 120)->block(10, fn () => $this->save($name, $source, $mode, $confirmed, $user, $result));
         } catch (LockTimeoutException) {
             return $this->fail($name, $source, $mode, $user, ['Sistem sedang memproses impor atau analisis lain. Coba lagi sebentar lagi.'], $result->warnings);
         }
     }
 
-    private function save(string $name, ImportSource $source, ImportMode $mode, ?User $user, SheetValidationResult $result): ImportBatch
+    private function save(string $name, ImportSource $source, ImportMode $mode, bool $confirmed, ?User $user, SheetValidationResult $result): ImportBatch
     {
         if ($this->runStarter->hasActiveRun()) {
             return $this->fail($name, $source, $mode, $user, ['Analisis AI sedang berjalan. Tunggu sampai selesai, lalu impor lagi.'], $result->warnings);
+        }
+
+        if ($mode === ImportMode::Replace && ! $confirmed && Activity::exists()) {
+            return $this->fail($name, $source, $mode, $user, ['Data sudah ada. Centang konfirmasi untuk menggantinya dengan dataset contoh.'], $result->warnings);
         }
 
         if ($mode === ImportMode::Merge) {
@@ -73,25 +83,32 @@ class WorkloadImporter
             }
         }
 
-        $batch = DB::transaction(function () use ($name, $source, $mode, $user, $result) {
-            if ($mode === ImportMode::Replace) {
-                $this->removeCurrentData();
-            }
+        try {
+            $batch = DB::transaction(function () use ($name, $source, $mode, $user, $result) {
+                if ($mode === ImportMode::Replace) {
+                    $this->removeCurrentData();
+                }
 
-            $batch = ImportBatch::create([
-                'user_id' => $user?->id,
-                'source' => $source,
-                'mode' => $mode,
-                'original_name' => $name,
-                'status' => ImportStatus::Succeeded,
-                'total_rows' => count($result->rows),
-                'warnings' => $result->warnings,
-            ]);
+                $batch = ImportBatch::create([
+                    'user_id' => $user?->id,
+                    'source' => $source,
+                    'mode' => $mode,
+                    'original_name' => $name,
+                    'status' => ImportStatus::Succeeded,
+                    'total_rows' => count($result->rows),
+                    'warnings' => $result->warnings,
+                ]);
 
-            $batch->fill($this->store($result->rows, $batch))->save();
+                $batch->fill($this->store($result->rows, $batch))->save();
 
-            return $batch;
-        });
+                return $batch;
+            });
+        } catch (Throwable $e) {
+            // Transaksi sudah dibatalkan, jadi data lama utuh. Detail teknis hanya masuk log aplikasi.
+            report($e);
+
+            return $this->fail($name, $source, $mode, $user, ['Impor gagal karena kesalahan sistem. Tidak ada data yang diubah.'], $result->warnings);
+        }
 
         $this->auditLogger->record(AuditEvent::ImportSucceeded, $user, [
             'batch_id' => $batch->id,
@@ -121,7 +138,7 @@ class WorkloadImporter
         $employees = Employee::with('department')
             ->whereIn('employee_code', array_unique(array_map(fn (ActivityRow $row) => $row->employeeCode, $rows)))
             ->get()->keyBy('employee_code');
-        $same = fn (string $a, string $b) => Str::lower(Str::squish($a)) === Str::lower(Str::squish($b));
+        $same = fn (string $a, string $b) => NameKey::of($a) === NameKey::of($b);
         $errors = [];
         $reported = [];
 
@@ -197,15 +214,20 @@ class WorkloadImporter
     private function store(array $rows, ImportBatch $batch): array
     {
         $counts = ['created_count' => 0, 'updated_count' => 0, 'unchanged_count' => 0];
-        $departments = [];
+
+        // Departemen dicari dengan aturan nama yang sama dengan pengecekan bentrok, jadi "finance" dan
+        // "Finance" menjadi satu departemen, bukan dua.
+        $departments = Department::all()->keyBy(fn (Department $d) => NameKey::of($d->name))->all();
         $employees = [];
 
         foreach ($rows as $row) {
-            $departments[$row->department] ??= Department::firstOrCreate(['name' => $row->department]);
+            $department = $departments[NameKey::of($row->department)] ??= Department::create(['name' => Str::squish($row->department)]);
 
-            $employees[$row->employeeCode] ??= Employee::updateOrCreate(
+            // Karyawan yang sudah ada tidak diubah: pengecekan bentrok sudah memastikan orangnya sama,
+            // jadi beda huruf besar/kecil di file baru tidak mengganti nama atau memindahkan departemennya.
+            $employees[$row->employeeCode] ??= Employee::firstOrCreate(
                 ['employee_code' => $row->employeeCode],
-                ['name' => $row->employeeName, 'department_id' => $departments[$row->department]->id],
+                ['name' => Str::squish($row->employeeName), 'department_id' => $department->id],
             );
 
             $counts[$this->storeActivity($row, $employees[$row->employeeCode], $batch).'_count']++;

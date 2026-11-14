@@ -19,11 +19,13 @@ class SecurityLogController extends Controller
         $sorting = ListSorting::fromRequest($request, ['time' => 'desc'], 'time');
 
         // Log bisa terus bertambah, jadi difilter dan dibagi per halaman di database.
-        $logs = AuditLog::with('user')
+        // Nomor halaman dibatasi ke halaman terakhir, sama seperti daftar lain.
+        $query = AuditLog::with('user')
             ->when($event, fn ($query) => $query->where('event', $event))
-            ->orderBy('id', $sorting->direction)
-            ->paginate(CollectionPaginator::perPage())
-            ->withQueryString();
+            ->orderBy('id', $sorting->direction);
+        $page = CollectionPaginator::requestedPage($request, CollectionPaginator::lastPage((clone $query)->count()));
+
+        $logs = $query->paginate(CollectionPaginator::perPage(), ['*'], 'page', $page)->withQueryString();
 
         return view('security-log.index', [
             'logs' => $logs,

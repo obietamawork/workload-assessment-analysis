@@ -2,7 +2,7 @@
     <x-page-header title="Grup aktivitas serupa" description="Aktivitas lintas karyawan dan departemen yang bisa diotomasi dengan solusi yang sama. Urutan bawaannya dari potensi penghematan terbesar; klik judul kolom untuk mengubahnya." />
 
     @if ($totalCount === 0)
-        <x-empty-state message="Belum ada grup. Jalankan analisis AI dari dashboard." :href="route('dashboard')" action="Ke dashboard" />
+        <x-empty-state message="Belum ada grup. Jalankan analisis AI terlebih dahulu." :href="route('analysis.index')" action="Buka Analisis AI" />
     @else
         @php($fmt = fn (float $value) => number_format($value, 4, '.', ''))
         @php($field = 'mt-1.5 block w-full rounded-md border border-field bg-white px-3 py-2 text-sm text-ink placeholder:text-muted')

@@ -46,8 +46,8 @@
                         <dd class="mt-0.5 text-ink-soft">Setiap jawaban wajib mengikuti format yang ditentukan dan diperiksa sebelum dipakai. Jika tidak valid, AI diminta memperbaikinya; gangguan sementara dicoba ulang otomatis.</dd>
                     </div>
                     <div>
-                        <dt class="font-semibold text-ink">Data yang sama tidak dibayar dua kali</dt>
-                        <dd class="mt-0.5 text-ink-soft">Penilaian untuk data yang tidak berubah diambil dari cache. Jalankan analisis setelah semua file selesai diimpor.</dd>
+                        <dt class="font-semibold text-ink">Permintaan yang sama tidak dibayar dua kali</dt>
+                        <dd class="mt-0.5 text-ink-soft">Kalau data, model, dan versi prompt persis sama dengan analisis sebelumnya, jawabannya diambil dari cache. Menambah atau mengubah aktivitas membuat pengelompokan, dan grup yang anggotanya berubah, dinilai ulang. Karena itu, jalankan analisis setelah semua file selesai diimpor.</dd>
                     </div>
                 </dl>
             </x-card>

@@ -68,24 +68,27 @@
                                 <input type="radio" name="mode" value="{{ \App\Enums\ImportMode::Merge->value }}" class="mt-1 accent-ink" @checked(old('mode', \App\Enums\ImportMode::Merge->value) === \App\Enums\ImportMode::Merge->value)>
                                 <span class="text-sm">
                                     <span class="block font-semibold text-ink">Gabungkan dengan data saat ini</span>
-                                    <span class="block text-ink-soft">activity_id baru ditambahkan, yang sudah ada diperbarui. Impor ditolak kalau sebuah ID sudah dipakai untuk karyawan atau aktivitas lain.</span>
+                                    <span class="block text-ink-soft">activity_id baru ditambahkan dan yang sudah ada diperbarui; kalau nama atau deskripsinya berubah, aktivitas itu dinilai ulang oleh AI. Impor ditolak kalau activity_id sudah dipakai karyawan lain, atau employee_id sudah terdaftar dengan nama atau departemen lain.</span>
                                 </span>
                             </label>
-                            <label class="flex gap-3 rounded-md border border-line p-3 has-checked:border-ink has-checked:bg-paper">
-                                <input type="radio" name="mode" value="{{ \App\Enums\ImportMode::Replace->value }}" class="mt-1 accent-ink" @checked(old('mode') === \App\Enums\ImportMode::Replace->value)>
-                                <span class="text-sm">
-                                    <span class="block font-semibold text-ink">Ganti semua data</span>
-                                    <span class="block text-ink-soft">Aktivitas, karyawan, departemen, dan hasil analisis yang ada dihapus, lalu diganti isi file ini. Riwayat impor, log keamanan, dan cache AI tetap disimpan.</span>
-                                </span>
-                            </label>
+                            <div>
+                                <label class="flex gap-3 rounded-md border border-line p-3 has-checked:border-ink has-checked:bg-paper">
+                                    <input type="radio" name="mode" value="{{ \App\Enums\ImportMode::Replace->value }}" class="mt-1 accent-ink" @checked(old('mode') === \App\Enums\ImportMode::Replace->value)>
+                                    <span class="text-sm">
+                                        <span class="block font-semibold text-ink">Ganti semua data</span>
+                                        <span class="block text-ink-soft">Aktivitas, karyawan, departemen, dan hasil analisis yang ada dihapus, lalu diganti isi file ini. Riwayat impor, log keamanan, dan cache AI tetap disimpan.</span>
+                                    </span>
+                                </label>
+                                {{-- Konfirmasi tepat di bawah pilihan yang memerlukannya; hanya diperiksa saat "Ganti semua data" dipilih. --}}
+                                <label class="ml-7 mt-2 flex items-start gap-2 text-sm text-ink">
+                                    <input type="checkbox" name="confirm_replace" value="1" class="mt-0.5 accent-ink" @checked(old('confirm_replace'))>
+                                    <span>Saya mengerti bahwa data yang ada akan dihapus.</span>
+                                </label>
+                                @error('confirm_replace')
+                                    <p class="ml-7 mt-2 text-sm text-red-700">{{ $message }}</p>
+                                @enderror
+                            </div>
                         </div>
-                        <label class="mt-3 flex items-start gap-2 text-sm text-ink">
-                            <input type="checkbox" name="confirm_replace" value="1" class="mt-0.5 accent-ink" @checked(old('confirm_replace'))>
-                            <span>Saya mengerti bahwa pilihan "Ganti semua data" menghapus data yang ada.</span>
-                        </label>
-                        @error('confirm_replace')
-                            <p class="mt-2 text-sm text-red-700">{{ $message }}</p>
-                        @enderror
                     </fieldset>
                 @else
                     <p class="mt-5 text-sm text-ink-soft">Belum ada data. File pertama menjadi data awal.</p>

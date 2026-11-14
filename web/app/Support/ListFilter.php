@@ -29,6 +29,8 @@ final class ListFilter
     /** Pencarian teks tanpa membedakan huruf besar/kecil. Kata kunci kosong selalu cocok. */
     public static function matches(string $query, ?string ...$fields): bool
     {
-        return $query === '' || Str::contains(Str::lower(implode(' ', array_filter($fields))), Str::lower($query));
+        $fields = array_filter($fields, fn (?string $field) => $field !== null && $field !== '');
+
+        return $query === '' || Str::contains(Str::lower(implode(' ', $fields)), Str::lower($query));
     }
 }

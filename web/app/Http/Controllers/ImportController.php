@@ -58,21 +58,22 @@ class ImportController extends Controller
      */
     public function storeSample(Request $request, WorkloadImporter $importer): RedirectResponse
     {
-        $hasData = Activity::exists();
-
-        if ($hasData) {
+        if (Activity::exists()) {
             $request->validate(
                 ['confirm_sample' => ['accepted']],
                 ['confirm_sample.accepted' => 'Centang konfirmasi bahwa data yang ada akan diganti dengan dataset contoh.'],
             );
         }
 
+        // Selalu mode ganti. Konfirmasi diperiksa ulang oleh importer di dalam kunci, jadi data yang masuk
+        // sesaat setelah pemeriksaan di atas tidak ikut terhapus tanpa konfirmasi.
         $batch = $importer->import(
             database_path('data/workload_assessment_dataset.xlsx'),
             'workload_assessment_dataset.xlsx (contoh)',
             ImportSource::Sample,
             $request->user(),
-            $hasData ? ImportMode::Replace : ImportMode::Merge,
+            ImportMode::Replace,
+            confirmed: $request->boolean('confirm_sample'),
         );
 
         return redirect()->route('import.create')->with('import_batch_id', $batch->id);

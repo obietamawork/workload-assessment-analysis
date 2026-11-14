@@ -234,7 +234,7 @@ class WorkloadSheetValidator
         $known = $employees[$row->employeeCode] ?? null;
         if ($known === null) {
             $employees[$row->employeeCode] = ['name' => $row->employeeName, 'department' => $row->department, 'row' => $n];
-        } elseif ($known['name'] !== $row->employeeName || $known['department'] !== $row->department) {
+        } elseif (NameKey::of($known['name']) !== NameKey::of($row->employeeName) || NameKey::of($known['department']) !== NameKey::of($row->department)) {
             $errors[] = "Baris {$n}: employee_id {$row->employeeCode} sudah tercatat sebagai {$known['name']} ({$known['department']}) "
                 ."di baris {$known['row']}, tetapi di sini tertulis {$row->employeeName} ({$row->department}).";
         }

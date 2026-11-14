@@ -49,7 +49,7 @@
         <button type="submit" data-analysis-button @disabled($latestRun?->status->isActive()) class="w-full rounded-md bg-ink px-4 py-2.5 text-sm font-semibold text-white hover:bg-ink-soft disabled:cursor-not-allowed disabled:opacity-50">
             Jalankan analisis AI
         </button>
-        <p class="mt-2 text-center text-xs text-muted">Penilaian yang sudah pernah dibuat diambil dari cache, tanpa biaya tambahan.</p>
+        <p class="mt-2 text-center text-xs text-muted">Permintaan yang sama persis dengan sebelumnya diambil dari cache, tanpa biaya tambahan.</p>
         @if ($detailsLink)
             <p class="mt-3 text-center text-sm"><a href="{{ route('analysis.index') }}" class="font-semibold text-link underline-offset-2 hover:underline">Cara kerja dan riwayat analisis</a></p>
         @endif
