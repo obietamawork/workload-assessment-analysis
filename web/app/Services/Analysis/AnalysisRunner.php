@@ -77,7 +77,7 @@ class AnalysisRunner
             $activities = Activity::orderBy('activity_code')->get();
 
             if ($activities->isEmpty()) {
-                return $this->finish($run, RunStatus::Failed, 'Belum ada aktivitas. Impor file Excel dulu.');
+                return $this->finish($run, RunStatus::Failed, 'Belum ada aktivitas. Impor file Excel terlebih dahulu.');
             }
 
             try {

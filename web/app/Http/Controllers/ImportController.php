@@ -2,8 +2,12 @@
 
 namespace App\Http\Controllers;
 
+use App\Enums\ImportMode;
 use App\Enums\ImportSource;
 use App\Http\Requests\ImportRequest;
+use App\Models\Activity;
+use App\Models\Department;
+use App\Models\Employee;
 use App\Models\ImportBatch;
 use App\Services\Import\WorkloadImporter;
 use Illuminate\Http\RedirectResponse;
@@ -20,6 +24,11 @@ class ImportController extends Controller
         return view('import.create', [
             'latest' => $latestId ? ImportBatch::find($latestId) : null,
             'history' => ImportBatch::latest()->latest('id')->limit(10)->get(),
+            'current' => [
+                'activities' => Activity::count(),
+                'employees' => Employee::count(),
+                'departments' => Department::count(),
+            ],
         ]);
     }
 
@@ -34,6 +43,7 @@ class ImportController extends Controller
                 $file->getClientOriginalName(),
                 ImportSource::Upload,
                 $request->user(),
+                $request->mode(),
             );
         } finally {
             Storage::disk('local')->delete($stored);
@@ -42,13 +52,27 @@ class ImportController extends Controller
         return redirect()->route('import.create')->with('import_batch_id', $batch->id);
     }
 
+    /**
+     * Dataset contoh mewakili satu perusahaan utuh, jadi tidak pernah dicampur dengan data lain:
+     * kalau sudah ada data, dataset contoh menggantikannya setelah dikonfirmasi.
+     */
     public function storeSample(Request $request, WorkloadImporter $importer): RedirectResponse
     {
+        $hasData = Activity::exists();
+
+        if ($hasData) {
+            $request->validate(
+                ['confirm_sample' => ['accepted']],
+                ['confirm_sample.accepted' => 'Centang konfirmasi bahwa data yang ada akan diganti dengan dataset contoh.'],
+            );
+        }
+
         $batch = $importer->import(
             database_path('data/workload_assessment_dataset.xlsx'),
             'workload_assessment_dataset.xlsx (contoh)',
             ImportSource::Sample,
             $request->user(),
+            $hasData ? ImportMode::Replace : ImportMode::Merge,
         );
 
         return redirect()->route('import.create')->with('import_batch_id', $batch->id);

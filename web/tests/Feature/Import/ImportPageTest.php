@@ -51,6 +51,63 @@ class ImportPageTest extends TestCase
             ->assertSee('workload_assessment_dataset.xlsx (contoh)');
     }
 
+    private function legalRow(): array
+    {
+        return SheetRows::row(['activity_id' => 'ACT-0500', 'employee_id' => 'EMP-500', 'employee_name' => 'Rina', 'department' => 'Legal']);
+    }
+
+    public function test_an_empty_database_needs_no_import_mode_choice(): void
+    {
+        $this->get('/import')
+            ->assertSee('Belum ada data. File pertama menjadi data awal.')
+            ->assertDontSee('Ganti semua data');
+    }
+
+    public function test_page_shows_current_data_and_both_import_modes(): void
+    {
+        $this->post('/import/sample');
+
+        $this->get('/import')
+            ->assertSee('Data saat ini: 60 aktivitas, 20 karyawan, 4 departemen.')
+            ->assertSee('Gabungkan dengan data saat ini')
+            ->assertSee('Ganti semua data');
+    }
+
+    public function test_replacing_requires_confirmation(): void
+    {
+        $this->post('/import/sample');
+
+        $this->post('/import', ['file' => $this->xlsxUpload(SheetRows::sheet($this->legalRow())), 'mode' => 'replace'])
+            ->assertSessionHasErrors(['confirm_replace' => 'Centang konfirmasi bahwa semua data yang ada akan diganti.']);
+
+        $this->assertSame(60, Activity::count());
+    }
+
+    public function test_replacing_with_confirmation_replaces_the_data_and_is_shown_in_the_history(): void
+    {
+        $this->post('/import/sample');
+
+        $this->followingRedirects()
+            ->post('/import', ['file' => $this->xlsxUpload(SheetRows::sheet($this->legalRow())), 'mode' => 'replace', 'confirm_replace' => '1'])
+            ->assertSee('Impor berhasil: 1 aktivitas baru, 0 diperbarui, 0 tidak berubah.')
+            ->assertSee('Ganti semua data</td>', false);
+
+        $this->assertSame(['ACT-0500'], Activity::pluck('activity_code')->all());
+    }
+
+    public function test_sample_dataset_asks_before_replacing_existing_data(): void
+    {
+        $this->post('/import', ['file' => $this->xlsxUpload(SheetRows::sheet($this->legalRow()))]);
+
+        $this->post('/import/sample')
+            ->assertSessionHasErrors(['confirm_sample' => 'Centang konfirmasi bahwa data yang ada akan diganti dengan dataset contoh.']);
+        $this->assertSame(['ACT-0500'], Activity::pluck('activity_code')->all());
+
+        $this->post('/import/sample', ['confirm_sample' => '1']);
+        $this->assertSame(60, Activity::count());
+        $this->assertNull(Activity::where('activity_code', 'ACT-0500')->first());
+    }
+
     public function test_invalid_rows_show_every_error_and_save_nothing(): void
     {
         $this->followingRedirects()

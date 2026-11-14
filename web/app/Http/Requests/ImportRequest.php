@@ -2,7 +2,9 @@
 
 namespace App\Http\Requests;
 
+use App\Enums\ImportMode;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
 
 class ImportRequest extends FormRequest
 {
@@ -26,7 +28,15 @@ class ImportRequest extends FormRequest
     {
         return [
             'file' => ['required', 'file', 'extensions:xlsx', 'max:'.(int) config('workload.import.max_file_kb')],
+            'mode' => ['nullable', Rule::enum(ImportMode::class)],
+            // Mengganti semua data tidak bisa dibatalkan, jadi wajib dikonfirmasi.
+            'confirm_replace' => ['accepted_if:mode,'.ImportMode::Replace->value],
         ];
+    }
+
+    public function mode(): ImportMode
+    {
+        return ImportMode::tryFrom((string) $this->validated('mode')) ?? ImportMode::Merge;
     }
 
     public function messages(): array
@@ -39,6 +49,8 @@ class ImportRequest extends FormRequest
             'file.extensions' => 'File harus berformat .xlsx.',
             'file.max' => $tooLarge,
             'file.uploaded' => $tooLarge,
+            'mode.enum' => 'Pilih cara impor yang tersedia.',
+            'confirm_replace.accepted_if' => 'Centang konfirmasi bahwa semua data yang ada akan diganti.',
         ];
     }
 }

@@ -20,7 +20,18 @@ class AnalysisRunStarter
 {
     public const STALE_AFTER_MINUTES = 15;
 
+    /** Kunci bersama: memulai analisis dan mengimpor data tidak boleh terjadi bersamaan. */
+    public const LOCK = 'analysis-run:start';
+
     public function __construct(private readonly AuditLogger $auditLogger) {}
+
+    /** Ada analisis yang masih antre atau berjalan (run yang macet dilepas dulu). */
+    public function hasActiveRun(): bool
+    {
+        $this->releaseStaleRuns();
+
+        return AnalysisRun::whereIn('status', [RunStatus::Queued, RunStatus::Running])->exists();
+    }
 
     /** Membuat run lalu menyerahkannya ke worker queue. */
     public function start(?User $user): AnalysisRun
@@ -35,14 +46,12 @@ class AnalysisRunStarter
     public function create(?User $user): AnalysisRun
     {
         // Kunci mencegah dua klik bersamaan sama-sama lolos pemeriksaan "tidak ada run aktif".
-        $run = Cache::lock('analysis-run:start', 10)->block(5, function () use ($user) {
-            $this->releaseStaleRuns();
-
+        $run = Cache::lock(self::LOCK, 10)->block(5, function () use ($user) {
             if (! Activity::exists()) {
-                throw new AnalysisNotStartedException('Belum ada aktivitas. Impor file Excel dulu.');
+                throw new AnalysisNotStartedException('Belum ada aktivitas. Impor file Excel terlebih dahulu.');
             }
 
-            if (AnalysisRun::whereIn('status', [RunStatus::Queued, RunStatus::Running])->exists()) {
+            if ($this->hasActiveRun()) {
                 throw new AnalysisNotStartedException('Analisis masih berjalan. Tunggu sampai selesai.');
             }
 

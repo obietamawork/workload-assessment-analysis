@@ -2,13 +2,25 @@
 
 namespace Tests\Feature\Import;
 
+use App\Enums\ImportMode;
 use App\Enums\ImportSource;
 use App\Enums\ImportStatus;
+use App\Enums\RunStatus;
 use App\Models\Activity;
+use App\Models\ActivityAnalysis;
+use App\Models\ActivityGroup;
+use App\Models\AiCacheEntry;
+use App\Models\AnalysisRun;
+use App\Models\AuditLog;
+use App\Models\Conclusion;
 use App\Models\Department;
 use App\Models\Employee;
+use App\Models\ImportBatch;
 use App\Services\Import\WorkloadImporter;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Sleep;
+use Tests\Support\FakeOpenRouter;
 use Tests\Support\SheetRows;
 use Tests\Support\XlsxBuilder;
 use Tests\TestCase;
@@ -118,6 +130,104 @@ class WorkloadImporterTest extends TestCase
         $this->assertSame(ImportStatus::Failed, $batch->status);
         $this->assertSame([0, 0, 0, 0], [$batch->total_rows, $batch->created_count, $batch->updated_count, $batch->unchanged_count]);
         $this->assertSame(['File tidak bisa dibaca sebagai Excel .xlsx. Pastikan file disimpan dalam format .xlsx.'], $batch->errors);
+    }
+
+    private function importAs(string $path, ImportMode $mode)
+    {
+        return app(WorkloadImporter::class)->import($path, basename($path), ImportSource::Upload, null, $mode);
+    }
+
+    private function analyseWithFakeAi(): void
+    {
+        config(['ai.openrouter.api_key' => 'sk-or-v1-kunci-tes', 'ai.simulate_failure_rate' => 0]);
+        Http::preventStrayRequests();
+        Sleep::fake();
+        Http::fake(['openrouter.ai/*' => FakeOpenRouter::smart()]);
+        $this->artisan('workload:analyze')->assertSuccessful();
+    }
+
+    public function test_activity_id_used_by_another_employee_is_rejected_when_merging(): void
+    {
+        $this->import(XlsxBuilder::make(SheetRows::sheet(SheetRows::row())));
+
+        // File kedua (misalnya dari departemen lain) memakai ulang ACT-0001 untuk aktivitas orang lain.
+        $batch = $this->import(XlsxBuilder::make(SheetRows::sheet(SheetRows::row([
+            'employee_id' => 'EMP-002', 'employee_name' => 'Sari', 'department' => 'Sales', 'activity_name' => 'Membalas chat pelanggan',
+        ]))));
+
+        $this->assertSame(ImportStatus::Failed, $batch->status);
+        $this->assertSame([
+            'Baris 2: activity_id ACT-0001 sudah dipakai untuk aktivitas EMP-001 (Fajar, Finance) dari impor sebelumnya. Setiap activity_id harus unik di seluruh data: ganti ID-nya, atau pilih "Ganti semua data".',
+        ], $batch->errors);
+        $this->assertSame('EMP-001', Activity::with('employee')->sole()->employee->employee_code);
+        $this->assertNull(Employee::where('employee_code', 'EMP-002')->first());
+    }
+
+    public function test_employee_id_with_a_different_name_or_department_is_rejected_when_merging(): void
+    {
+        $this->import(XlsxBuilder::make(SheetRows::sheet(SheetRows::row())));
+
+        $batch = $this->import(XlsxBuilder::make(SheetRows::sheet(SheetRows::row([
+            'activity_id' => 'ACT-0002', 'employee_name' => 'Budi', 'department' => 'HR',
+        ]))));
+
+        $this->assertSame(ImportStatus::Failed, $batch->status);
+        $this->assertSame([
+            'Baris 2: employee_id EMP-001 sudah terdaftar sebagai Fajar (Finance) dari impor sebelumnya, tetapi di file ini tertulis Budi (HR). Perbaiki datanya, atau pilih "Ganti semua data" kalau perubahan ini memang disengaja.',
+        ], $batch->errors);
+        $employee = Employee::with('department')->sole();
+        $this->assertSame(['Fajar', 'Finance'], [$employee->name, $employee->department->name]);
+        $this->assertSame(1, Activity::count());
+        $this->assertNull(Department::where('name', 'HR')->first());
+    }
+
+    public function test_replacing_removes_old_data_and_results_but_keeps_history_and_ai_cache(): void
+    {
+        $this->import($this->sample());
+        $this->analyseWithFakeAi();
+        $cacheEntries = AiCacheEntry::count();
+        $this->assertGreaterThan(0, $cacheEntries);
+        $this->assertGreaterThan(0, Conclusion::count());
+
+        $batch = $this->importAs(XlsxBuilder::make(SheetRows::sheet(SheetRows::row([
+            'activity_id' => 'ACT-0100', 'employee_id' => 'EMP-100', 'employee_name' => 'Dewi', 'department' => 'Legal',
+        ]))), ImportMode::Replace);
+
+        $this->assertSame(ImportStatus::Succeeded, $batch->status);
+        $this->assertSame(ImportMode::Replace, $batch->mode);
+        $this->assertSame([1, 0, 0], [$batch->created_count, $batch->updated_count, $batch->unchanged_count]);
+        $this->assertSame(['ACT-0100'], Activity::pluck('activity_code')->all());
+        $this->assertSame(['EMP-100'], Employee::pluck('employee_code')->all());
+        $this->assertSame(['Legal'], Department::pluck('name')->all());
+        $this->assertSame([0, 0, 0], [ActivityAnalysis::count(), ActivityGroup::count(), Conclusion::count()]);
+        // Yang tetap disimpan: cache AI (data yang sama tidak dibayar dua kali), riwayat impor, dan riwayat analisis.
+        $this->assertSame($cacheEntries, AiCacheEntry::count());
+        $this->assertSame(2, ImportBatch::count());
+        $this->assertSame(1, AnalysisRun::count());
+        $this->assertSame('replace', AuditLog::where('event', 'import.succeeded')->latest('id')->first()->context['mode']);
+    }
+
+    public function test_a_failed_replacement_keeps_the_old_data(): void
+    {
+        $this->import($this->sample());
+
+        $batch = $this->importAs(XlsxBuilder::make(SheetRows::sheet(SheetRows::row(['frequency' => 'harian']))), ImportMode::Replace);
+
+        $this->assertSame(ImportStatus::Failed, $batch->status);
+        $this->assertSame(60, Activity::count());
+        $this->assertSame(20, Employee::count());
+    }
+
+    public function test_import_is_rejected_while_an_analysis_is_running(): void
+    {
+        $this->import(XlsxBuilder::make(SheetRows::sheet(SheetRows::row())));
+        AnalysisRun::create(['status' => RunStatus::Running, 'total_steps' => 5, 'done_steps' => 1, 'api_calls' => 0, 'cache_hits' => 0, 'failed_steps' => 0]);
+
+        $batch = $this->importAs(XlsxBuilder::make(SheetRows::sheet(SheetRows::row(['volume' => 14]))), ImportMode::Replace);
+
+        $this->assertSame(ImportStatus::Failed, $batch->status);
+        $this->assertSame(['Analisis AI sedang berjalan. Tunggu sampai selesai, lalu impor lagi.'], $batch->errors);
+        $this->assertSame(7, Activity::sole()->volume);
     }
 
     public function test_activities_missing_from_a_new_file_are_kept(): void

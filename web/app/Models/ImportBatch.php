@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Enums\ImportMode;
 use App\Enums\ImportSource;
 use App\Enums\ImportStatus;
 use Illuminate\Database\Eloquent\Model;
@@ -12,6 +13,7 @@ class ImportBatch extends Model
     protected $fillable = [
         'user_id',
         'source',
+        'mode',
         'original_name',
         'status',
         'total_rows',
@@ -26,6 +28,7 @@ class ImportBatch extends Model
     {
         return [
             'source' => ImportSource::class,
+            'mode' => ImportMode::class,
             'status' => ImportStatus::class,
             'total_rows' => 'integer',
             'created_count' => 'integer',

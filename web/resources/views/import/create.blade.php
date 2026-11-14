@@ -2,6 +2,7 @@
     {{-- Sengaja memakai bentuk blok: bentuk pendek yang muncul sebelum blok PHP lain akan ikut tertelan oleh blok itu. --}}
     @php
         $maxMb = \App\Http\Requests\ImportRequest::maxMegabytes();
+        $hasData = $current['activities'] > 0;
     @endphp
 
     <x-page-header title="Impor data" :description="'Unggah file .xlsx berisi aktivitas karyawan (maksimal '.$maxMb.' MB). Jika ada satu baris yang tidak valid, seluruh impor dibatalkan agar data tidak tersimpan sebagian.'" />
@@ -57,14 +58,58 @@
                 @error('file')
                     <p class="mt-2 text-sm text-red-700">{{ $message }}</p>
                 @enderror
-                <button type="submit" class="mt-4 rounded-md bg-ink px-4 py-2 text-sm font-semibold text-white hover:bg-ink-soft">Unggah dan impor</button>
+
+                @if ($hasData)
+                    <p class="mt-5 text-sm text-ink-soft tabular-nums">Data saat ini: {{ $current['activities'] }} aktivitas, {{ $current['employees'] }} karyawan, {{ $current['departments'] }} departemen.</p>
+                    <fieldset class="mt-3">
+                        <legend class="text-sm font-medium text-ink-soft">Cara impor</legend>
+                        <div class="mt-2 space-y-3">
+                            <label class="flex gap-3 rounded-md border border-line p-3 has-checked:border-ink has-checked:bg-paper">
+                                <input type="radio" name="mode" value="{{ \App\Enums\ImportMode::Merge->value }}" class="mt-1 accent-ink" @checked(old('mode', \App\Enums\ImportMode::Merge->value) === \App\Enums\ImportMode::Merge->value)>
+                                <span class="text-sm">
+                                    <span class="block font-semibold text-ink">Gabungkan dengan data saat ini</span>
+                                    <span class="block text-ink-soft">activity_id baru ditambahkan, yang sudah ada diperbarui. Impor ditolak kalau sebuah ID sudah dipakai untuk karyawan atau aktivitas lain.</span>
+                                </span>
+                            </label>
+                            <label class="flex gap-3 rounded-md border border-line p-3 has-checked:border-ink has-checked:bg-paper">
+                                <input type="radio" name="mode" value="{{ \App\Enums\ImportMode::Replace->value }}" class="mt-1 accent-ink" @checked(old('mode') === \App\Enums\ImportMode::Replace->value)>
+                                <span class="text-sm">
+                                    <span class="block font-semibold text-ink">Ganti semua data</span>
+                                    <span class="block text-ink-soft">Aktivitas, karyawan, departemen, dan hasil analisis yang ada dihapus, lalu diganti isi file ini. Riwayat impor, log keamanan, dan cache AI tetap disimpan.</span>
+                                </span>
+                            </label>
+                        </div>
+                        <label class="mt-3 flex items-start gap-2 text-sm text-ink">
+                            <input type="checkbox" name="confirm_replace" value="1" class="mt-0.5 accent-ink" @checked(old('confirm_replace'))>
+                            <span>Saya mengerti bahwa pilihan "Ganti semua data" menghapus data yang ada.</span>
+                        </label>
+                        @error('confirm_replace')
+                            <p class="mt-2 text-sm text-red-700">{{ $message }}</p>
+                        @enderror
+                    </fieldset>
+                @else
+                    <p class="mt-5 text-sm text-ink-soft">Belum ada data. File pertama menjadi data awal.</p>
+                @endif
+
+                <button type="submit" class="mt-5 rounded-md bg-ink px-4 py-2 text-sm font-semibold text-white hover:bg-ink-soft">Unggah dan impor</button>
             </form>
         </x-card>
 
         <x-card title="Dataset contoh" description="60 aktivitas dari 20 karyawan di 4 departemen." class="xl:col-span-4">
             <form method="POST" action="{{ route('import.sample') }}">
                 @csrf
-                <p class="text-sm text-ink-soft">Belum punya file? Gunakan dataset contoh untuk mencoba semua fitur.</p>
+                @if ($hasData)
+                    <p class="text-sm text-ink-soft">Dataset contoh mewakili satu perusahaan utuh, jadi tidak dicampur dengan data lain: data yang ada akan diganti.</p>
+                    <label class="mt-3 flex items-start gap-2 text-sm text-ink">
+                        <input type="checkbox" name="confirm_sample" value="1" class="mt-0.5 accent-ink">
+                        <span>Ganti data yang ada dengan dataset contoh.</span>
+                    </label>
+                    @error('confirm_sample')
+                        <p class="mt-2 text-sm text-red-700">{{ $message }}</p>
+                    @enderror
+                @else
+                    <p class="text-sm text-ink-soft">Belum punya file? Gunakan dataset contoh untuk mencoba semua fitur.</p>
+                @endif
                 <button type="submit" class="mt-4 rounded-md border border-line px-4 py-2 text-sm font-semibold text-ink hover:bg-paper">Gunakan dataset contoh</button>
             </form>
         </x-card>
@@ -81,6 +126,7 @@
                             <th scope="col" class="px-4 py-2.5 font-medium">Waktu</th>
                             <th scope="col" class="px-4 py-2.5 font-medium">File</th>
                             <th scope="col" class="px-4 py-2.5 font-medium">Sumber</th>
+                            <th scope="col" class="px-4 py-2.5 font-medium">Cara</th>
                             <th scope="col" class="px-4 py-2.5 font-medium">Status</th>
                             <th scope="col" class="px-4 py-2.5 text-right font-medium">Baru</th>
                             <th scope="col" class="px-4 py-2.5 text-right font-medium">Diperbarui</th>
@@ -93,6 +139,7 @@
                                 <td class="whitespace-nowrap px-4 py-3 tabular-nums">{{ $batch->created_at->format('d-m-Y H:i') }}</td>
                                 <td class="break-all px-4 py-3">{{ $batch->original_name }}</td>
                                 <td class="px-4 py-3 text-ink-soft">{{ $batch->source->label() }}</td>
+                                <td class="whitespace-nowrap px-4 py-3 text-ink-soft">{{ $batch->mode->label() }}</td>
                                 <td class="px-4 py-3">{{ $batch->status->label() }}</td>
                                 <td class="px-4 py-3 text-right tabular-nums">{{ $batch->created_count }}</td>
                                 <td class="px-4 py-3 text-right tabular-nums">{{ $batch->updated_count }}</td>
