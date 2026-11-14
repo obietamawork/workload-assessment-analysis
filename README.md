@@ -259,7 +259,7 @@ Audit dependensi sebelum pengumpulan: `composer audit` tidak menemukan advisori,
 docker compose exec app php artisan test
 ```
 
-Ada 199 tes otomatis, mencakup:
+Ada 200 tes otomatis, mencakup:
 - rumus FTE dengan angka acuan;
 - impor dan file berbahaya;
 - klien AI, validator, retry, cache, dan pemutus;
@@ -268,6 +268,12 @@ Ada 199 tes otomatis, mencakup:
 - tes keamanan.
 
 Tes **tidak pernah** memanggil API AI sungguhan, karena semua panggilan dipalsukan (`Http::fake`), jadi aman dari biaya.
+
+Aplikasi Flutter punya 11 tes sendiri (klien API, penyimpanan token, dan alur layar dengan server palsu). Semuanya lulus di Flutter 3.50, dan `flutter analyze` tidak menemukan masalah:
+
+```bash
+cd mobile && flutter test && flutter analyze
+```
 
 ---
 
@@ -292,6 +298,6 @@ web/                        Aplikasi Laravel 13
   app/Services/Reporting/   Rekap angka, results.json, Excel, PDF
   resources/prompts/        Prompt AI dan JSON Schema-nya
   database/data/            Dataset contoh, label acuan, snapshot jawaban AI
-  tests/                    199 tes otomatis
+  tests/                    200 tes otomatis
 docs/erd/                   ERD (PNG dan Mermaid)
 ```
