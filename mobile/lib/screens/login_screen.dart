@@ -67,7 +67,7 @@ class _LoginScreenState extends State<LoginScreen> {
                   children: [
                     Text('Workload Assessment', style: theme.textTheme.headlineSmall, textAlign: TextAlign.center),
                     const SizedBox(height: 4),
-                    Text('PT ABC · hasil analisis AI', style: theme.textTheme.bodyMedium, textAlign: TextAlign.center),
+                    Text('Analisis beban kerja PT ABC', style: theme.textTheme.bodyMedium, textAlign: TextAlign.center),
                     const SizedBox(height: 24),
                     if (!widget.config.serverIsFixed) ...[
                       TextFormField(
@@ -75,7 +75,7 @@ class _LoginScreenState extends State<LoginScreen> {
                         keyboardType: TextInputType.url,
                         decoration: const InputDecoration(
                           labelText: 'Alamat server',
-                          helperText: 'Emulator: http://10.0.2.2:8000 · HP: http://IP-komputer:8000',
+                          helperText: 'Emulator: http://10.0.2.2:8000 · HP lewat USB: http://localhost:8000',
                           border: OutlineInputBorder(),
                         ),
                         validator: (value) => (value ?? '').trim().isEmpty ? 'Alamat server wajib diisi.' : null,
@@ -96,8 +96,8 @@ class _LoginScreenState extends State<LoginScreen> {
                       controller: _password,
                       obscureText: true,
                       autofillHints: const [AutofillHints.password],
-                      decoration: const InputDecoration(labelText: 'Password', border: OutlineInputBorder()),
-                      validator: (value) => (value ?? '').isEmpty ? 'Password wajib diisi.' : null,
+                      decoration: const InputDecoration(labelText: 'Kata sandi', border: OutlineInputBorder()),
+                      validator: (value) => (value ?? '').isEmpty ? 'Kata sandi wajib diisi.' : null,
                       onFieldSubmitted: (_) => _submit(),
                     ),
                     if (_error != null) ...[

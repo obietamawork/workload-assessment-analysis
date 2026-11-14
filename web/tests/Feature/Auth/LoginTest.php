@@ -18,7 +18,7 @@ class LoginTest extends TestCase
 
     public function test_login_page_can_be_rendered(): void
     {
-        $this->get('/login')->assertOk()->assertSee('Masuk');
+        $this->get('/login')->assertOk()->assertSee('Masuk')->assertSee('Kata sandi');
     }
 
     public function test_demo_hint_only_shows_in_local_environment(): void
@@ -58,9 +58,9 @@ class LoginTest extends TestCase
         $this->demoUser();
 
         $this->post('/login', ['email' => 'demo@ptabc.test', 'password' => 'salah'])
-            ->assertSessionHasErrors(['email' => 'Email atau password salah.']);
+            ->assertSessionHasErrors(['email' => 'Email atau kata sandi salah.']);
         $this->post('/login', ['email' => 'tidakada@ptabc.test', 'password' => 'salah'])
-            ->assertSessionHasErrors(['email' => 'Email atau password salah.']);
+            ->assertSessionHasErrors(['email' => 'Email atau kata sandi salah.']);
 
         $this->assertGuest();
     }
@@ -138,6 +138,6 @@ class LoginTest extends TestCase
     {
         $this->actingAs($this->demoUser())->get('/')
             ->assertOk()
-            ->assertSee('Belum ada data. Impor file Excel dulu.');
+            ->assertSee('Belum ada data. Impor file Excel terlebih dahulu.');
     }
 }

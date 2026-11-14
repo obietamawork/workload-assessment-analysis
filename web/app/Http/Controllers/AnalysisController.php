@@ -19,7 +19,7 @@ class AnalysisController extends Controller
             return redirect()->route('dashboard')->with('error', $e->getMessage());
         }
 
-        return redirect()->route('dashboard')->with('status', 'Analisis AI dimulai. Progresnya diperbarui otomatis di bawah.');
+        return redirect()->route('dashboard')->with('status', 'Analisis AI dimulai. Kemajuannya diperbarui otomatis di panel Analisis AI.');
     }
 
     /** Status run terakhir untuk panel progres. Hanya angka dan label; tidak ada data sensitif. */

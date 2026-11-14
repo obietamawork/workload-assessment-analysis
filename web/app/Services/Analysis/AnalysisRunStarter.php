@@ -71,7 +71,7 @@ class AnalysisRunStarter
                 'status' => RunStatus::Failed,
                 'phase' => null,
                 'finished_at' => now(),
-                'message' => 'Run terhenti karena worker tidak memberi kabar lebih dari '.self::STALE_AFTER_MINUTES.' menit. Jalankan analisis lagi.',
+                'message' => 'Analisis dihentikan karena proses latar belakang tidak merespons lebih dari '.self::STALE_AFTER_MINUTES.' menit. Jalankan analisis lagi.',
             ]);
     }
 }

@@ -20,15 +20,15 @@ enum AuditEvent: string
     public function label(): string
     {
         return match ($this) {
-            self::LoginSucceeded => 'Login berhasil',
-            self::LoginFailed => 'Login gagal',
-            self::LoginLocked => 'Login dikunci sementara',
-            self::Logout => 'Logout',
+            self::LoginSucceeded => 'Berhasil masuk',
+            self::LoginFailed => 'Gagal masuk',
+            self::LoginLocked => 'Masuk dikunci sementara',
+            self::Logout => 'Keluar',
             self::ImportSucceeded => 'Impor berhasil',
             self::ImportFailed => 'Impor gagal',
             self::AnalysisStarted => 'Analisis AI dimulai',
             self::AnalysisFinished => 'Analisis AI selesai',
-            self::ExportDownloaded => 'Export diunduh',
+            self::ExportDownloaded => 'Laporan diunduh',
             self::TokenCreated => 'Token aplikasi dibuat',
             self::TokenRevoked => 'Token aplikasi dicabut',
         };

@@ -19,7 +19,7 @@
                         <div class="mt-1.5"><x-level :activity="$activity" /></div>
                     </div>
                     <div>
-                        <p class="text-sm text-muted">Penghematan FTE (dihitung program)</p>
+                        <p class="text-sm text-muted">Penghematan FTE (dihitung sistem)</p>
                         <p class="mt-1 tabular-nums"><span class="text-lg font-semibold text-ink">{{ $fmt($activity->estimatedFteSaving()) }}</span> <span class="text-sm text-muted">= {{ number_format($analysis->automation_level->savingRate() * 100, 0) }}% dari {{ $fmt($activity->fte) }} FTE</span></p>
                     </div>
                 </div>

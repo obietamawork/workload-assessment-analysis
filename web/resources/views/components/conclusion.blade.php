@@ -19,7 +19,7 @@
         <div class="mt-5 max-w-xl">
             <x-split-bar :fte="$fte" :saving="$saving" />
             <p class="mt-1.5 text-sm text-ink-soft tabular-nums">
-                Estimasi pengurangan beban kerja (dihitung program): <strong class="text-ink">{{ number_format($saving, 4, '.', '') }} FTE</strong> dari {{ number_format($fte, 4, '.', '') }} FTE.
+                Estimasi pengurangan beban kerja (dihitung sistem): <strong class="text-ink">{{ number_format($saving, 4, '.', '') }} FTE</strong> dari {{ number_format($fte, 4, '.', '') }} FTE.
             </p>
         </div>
 

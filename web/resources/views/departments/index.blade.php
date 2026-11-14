@@ -2,7 +2,7 @@
     <x-page-header title="Departemen" description="Beban kerja dan potensi otomasi setiap departemen, beserta status kesimpulan AI-nya." />
 
     @if ($departments->isEmpty())
-        <x-empty-state message="Belum ada data. Impor file Excel dulu." :href="route('import.create')" action="Impor Excel" />
+        <x-empty-state message="Belum ada data. Impor file Excel terlebih dahulu." :href="route('import.create')" action="Impor Excel" />
     @else
         @php($fmt = fn (float $value) => number_format($value, 4, '.', ''))
 

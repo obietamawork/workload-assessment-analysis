@@ -42,11 +42,11 @@ return Application::configure(basePath: dirname(__DIR__))
         $exceptions->render(fn (NotFoundHttpException $e, Request $request) => $api($request)
             ? response()->json(['message' => 'Data tidak ditemukan.'], 404) : null);
         $exceptions->render(fn (MethodNotAllowedHttpException $e, Request $request) => $api($request)
-            ? response()->json(['message' => 'Aksi ini tidak tersedia. API hanya untuk membaca data.'], 405) : null);
+            ? response()->json(['message' => 'Tindakan ini tidak tersedia. API hanya untuk membaca data.'], 405) : null);
         $exceptions->render(fn (AuthenticationException $e, Request $request) => $api($request)
-            ? response()->json(['message' => 'Sesi habis atau token tidak valid. Silakan login lagi.'], 401) : null);
+            ? response()->json(['message' => 'Sesi berakhir atau token tidak valid. Silakan masuk lagi.'], 401) : null);
         $exceptions->render(fn (AuthorizationException|AccessDeniedHttpException $e, Request $request) => $api($request)
-            ? response()->json(['message' => 'Token ini tidak punya izin untuk aksi tersebut.'], 403) : null);
+            ? response()->json(['message' => 'Token ini tidak memiliki izin untuk tindakan tersebut.'], 403) : null);
         $exceptions->render(fn (ThrottleRequestsException $e, Request $request) => $api($request)
             ? response()->json(['message' => 'Terlalu banyak permintaan. Tunggu sebentar, lalu coba lagi.'], 429, $e->getHeaders()) : null);
     })->create();

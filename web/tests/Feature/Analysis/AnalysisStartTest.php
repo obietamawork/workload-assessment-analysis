@@ -96,7 +96,7 @@ class AnalysisStartTest extends TestCase
         $this->actingAs(User::factory()->create())->post(route('analysis.start'))->assertSessionHas('status');
 
         $this->assertSame(RunStatus::Failed, $stale->fresh()->status);
-        $this->assertStringContainsString('worker', $stale->fresh()->message);
+        $this->assertStringContainsString('tidak merespons', $stale->fresh()->message);
         Queue::assertPushed(RunAnalysisJob::class);
     }
 

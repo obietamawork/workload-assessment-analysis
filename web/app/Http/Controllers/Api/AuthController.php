@@ -46,7 +46,7 @@ class AuthController extends Controller
             $this->auditLogger->record(AuditEvent::LoginLocked, null, ['email' => $email, 'channel' => 'api']);
 
             return response()->json([
-                'message' => 'Terlalu banyak percobaan login. Coba lagi dalam '.RateLimiter::availableIn($limiterKey).' detik.',
+                'message' => 'Terlalu banyak percobaan masuk. Coba lagi dalam '.RateLimiter::availableIn($limiterKey).' detik.',
             ], 429);
         }
 
@@ -59,7 +59,7 @@ class AuthController extends Controller
             RateLimiter::hit($limiterKey, 60);
             $this->auditLogger->record(AuditEvent::LoginFailed, null, ['email' => $email, 'channel' => 'api']);
 
-            return response()->json(['message' => 'Email atau password salah.'], 422);
+            return response()->json(['message' => 'Email atau kata sandi salah.'], 422);
         }
 
         RateLimiter::clear($limiterKey);

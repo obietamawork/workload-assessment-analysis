@@ -44,9 +44,9 @@ class LoginRequest extends FormRequest
             'email.string' => 'Format email tidak valid.',
             'email.max' => 'Email terlalu panjang.',
             'email.email' => 'Format email tidak valid.',
-            'password.required' => 'Password wajib diisi.',
-            'password.string' => 'Password tidak valid.',
-            'password.max' => 'Password terlalu panjang.',
+            'password.required' => 'Kata sandi wajib diisi.',
+            'password.string' => 'Kata sandi tidak valid.',
+            'password.max' => 'Kata sandi terlalu panjang.',
         ];
     }
 
@@ -62,7 +62,7 @@ class LoginRequest extends FormRequest
             RateLimiter::hit($this->throttleKey(), self::DECAY_SECONDS);
             app(AuditLogger::class)->record(AuditEvent::LoginFailed, null, ['email' => $this->input('email')]);
 
-            throw ValidationException::withMessages(['email' => 'Email atau password salah.']);
+            throw ValidationException::withMessages(['email' => 'Email atau kata sandi salah.']);
         }
 
         RateLimiter::clear($this->throttleKey());

@@ -4,7 +4,7 @@
         $maxMb = \App\Http\Requests\ImportRequest::maxMegabytes();
     @endphp
 
-    <x-page-header title="Impor data" :description="'Unggah file .xlsx berisi aktivitas karyawan (maksimal '.$maxMb.' MB). Kalau satu baris saja salah, seluruh impor dibatalkan supaya data tidak masuk setengah-setengah.'" />
+    <x-page-header title="Impor data" :description="'Unggah file .xlsx berisi aktivitas karyawan (maksimal '.$maxMb.' MB). Jika ada satu baris yang tidak valid, seluruh impor dibatalkan agar data tidak tersimpan sebagian.'" />
 
     @if ($latest)
         @php
@@ -18,7 +18,7 @@
                     <p class="font-semibold">Impor berhasil: {{ $latest->created_count }} aktivitas baru, {{ $latest->updated_count }} diperbarui, {{ $latest->unchanged_count }} tidak berubah.</p>
                     <p class="mt-1 text-sm">File: {{ $latest->original_name }}</p>
                 </div>
-                <a href="{{ route('dashboard') }}" class="rounded-md bg-ink px-4 py-2 text-sm font-semibold text-white hover:bg-ink-soft">Lanjut: jalankan analisis AI di dashboard</a>
+                <a href="{{ route('dashboard') }}" class="rounded-md bg-ink px-4 py-2 text-sm font-semibold text-white hover:bg-ink-soft">Lanjutkan ke analisis AI</a>
             </div>
         @else
             <div role="alert" class="mb-6 rounded-lg border border-red-200 bg-red-50 px-5 py-4 text-red-900">
@@ -48,7 +48,7 @@
     @endif
 
     <div class="grid grid-cols-1 gap-6 xl:grid-cols-12">
-        <x-card title="Unggah file Excel" :description="'Format .xlsx, maksimal '.$maxMb.' MB dan '.config('workload.import.max_rows').' baris. Rumus di sel ditolak.'" class="xl:col-span-8">
+        <x-card title="Unggah file Excel" :description="'Format .xlsx, maksimal '.$maxMb.' MB dan '.config('workload.import.max_rows').' baris. Sel berisi rumus akan ditolak.'" class="xl:col-span-8">
             <form method="POST" action="{{ route('import.store') }}" enctype="multipart/form-data">
                 @csrf
                 <label for="file" class="block text-sm font-medium text-ink-soft">File Excel (.xlsx)</label>
@@ -65,7 +65,7 @@
             <form method="POST" action="{{ route('import.sample') }}">
                 @csrf
                 <p class="text-sm text-ink-soft">Belum punya file? Gunakan dataset contoh untuk mencoba semua fitur.</p>
-                <button type="submit" class="mt-4 rounded-md border border-line px-4 py-2 text-sm font-semibold text-ink hover:bg-paper">Pakai dataset contoh</button>
+                <button type="submit" class="mt-4 rounded-md border border-line px-4 py-2 text-sm font-semibold text-ink hover:bg-paper">Gunakan dataset contoh</button>
             </form>
         </x-card>
     </div>
@@ -83,8 +83,8 @@
                             <th scope="col" class="px-4 py-2.5 font-medium">Sumber</th>
                             <th scope="col" class="px-4 py-2.5 font-medium">Status</th>
                             <th scope="col" class="px-4 py-2.5 text-right font-medium">Baru</th>
-                            <th scope="col" class="px-4 py-2.5 text-right font-medium">Berubah</th>
-                            <th scope="col" class="px-4 py-2.5 text-right font-medium">Sama</th>
+                            <th scope="col" class="px-4 py-2.5 text-right font-medium">Diperbarui</th>
+                            <th scope="col" class="px-4 py-2.5 text-right font-medium">Tidak berubah</th>
                         </tr>
                     </thead>
                     <tbody class="divide-y divide-line">

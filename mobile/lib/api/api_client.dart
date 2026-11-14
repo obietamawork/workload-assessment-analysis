@@ -18,7 +18,7 @@ class ApiException implements Exception {
 
 /// Token tidak ada, salah, dicabut, atau kedaluwarsa: pengguna harus login lagi.
 class UnauthorizedException extends ApiException {
-  UnauthorizedException() : super('Sesi habis. Silakan login lagi.');
+  UnauthorizedException() : super('Sesi berakhir. Silakan masuk lagi.');
 }
 
 /// Klien API Laravel (/api/v1). Hanya membaca data: tidak ada fungsi untuk impor, analisis, atau export.
@@ -43,7 +43,7 @@ class ApiClient {
       throw ApiException('Alamat server tidak valid. Contoh: http://10.0.2.2:8000');
     }
     if (requireHttps && base.scheme != 'https') {
-      throw ApiException('Build ini wajib memakai HTTPS supaya token tidak bisa disadap.');
+      throw ApiException('Aplikasi ini wajib memakai HTTPS agar token tidak dapat disadap.');
     }
     final basePath = base.path.endsWith('/') ? base.path.substring(0, base.path.length - 1) : base.path;
     return base.replace(path: '$basePath$path', queryParameters: query == null || query.isEmpty ? null : query);
@@ -59,7 +59,7 @@ class ApiClient {
 
     final body = _decode(response);
     if (response.statusCode != 201 || body['token'] is! String) {
-      throw ApiException(_message(body, 'Login gagal. Coba lagi.'));
+      throw ApiException(_message(body, 'Gagal masuk. Coba lagi.'));
     }
 
     await store.save(StoredSession(baseUrl: baseUrl.trim(), token: body['token'] as String));

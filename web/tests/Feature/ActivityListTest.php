@@ -32,7 +32,7 @@ class ActivityListTest extends TestCase
     public function test_empty_state_links_to_import(): void
     {
         $this->get('/activities')
-            ->assertSee('Belum ada aktivitas. Impor file Excel dulu.')
+            ->assertSee('Belum ada aktivitas. Impor file Excel terlebih dahulu.')
             ->assertSee('href="'.route('import.create').'"', false);
     }
 

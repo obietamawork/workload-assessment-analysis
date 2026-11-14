@@ -41,12 +41,12 @@ void main() {
     final api = ApiClient(
       store: store,
       requireHttps: false,
-      httpClient: MockClient((_) async => jsonResponse({'message': 'Email atau password salah.'}, 422)),
+      httpClient: MockClient((_) async => jsonResponse({'message': 'Email atau kata sandi salah.'}, 422)),
     );
 
     await expectLater(
       api.login(baseUrl: 'http://10.0.2.2:8000', email: 'demo@ptabc.test', password: 'salah'),
-      throwsA(isA<ApiException>().having((e) => e.message, 'message', 'Email atau password salah.')),
+      throwsA(isA<ApiException>().having((e) => e.message, 'message', 'Email atau kata sandi salah.')),
     );
     expect(store.session, isNull);
   });
@@ -109,7 +109,7 @@ void main() {
     expect(dashboard.totals.fte, 16.7836);
     expect(dashboard.totals.saving, 0.0);
     expect(dashboard.levels['unassessed'], 60);
-    expect(dashboard.companyConclusion.statusLabel, 'menunggu analisis selesai');
+    expect(dashboard.companyConclusion.statusLabel, 'Menunggu analisis');
   });
 
   test('logout tetap menghapus token walau server tidak terjangkau', () async {

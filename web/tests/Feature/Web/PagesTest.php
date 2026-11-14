@@ -173,8 +173,8 @@ class PagesTest extends TestCase
     {
         Activity::where('activity_code', 'ACT-0001')->update(['volume' => 70, 'annual_minutes' => 175000, 'fte' => 175000 / 120000]);
 
-        $this->actingAs($this->user)->get(route('employees.show', 'EMP-001'))->assertSee('perlu diperbarui');
-        $this->actingAs($this->user)->get(route('dashboard'))->assertSee('perlu diperbarui');
+        $this->actingAs($this->user)->get(route('employees.show', 'EMP-001'))->assertSee('Perlu diperbarui');
+        $this->actingAs($this->user)->get(route('dashboard'))->assertSee('Perlu diperbarui');
     }
 
     public function test_ai_text_on_detail_pages_is_escaped(): void
@@ -269,6 +269,6 @@ class PagesTest extends TestCase
 
         $this->actingAs($this->user)->get(route('security-log.index'))
             ->assertOk()
-            ->assertSee('Login berhasil');
+            ->assertSee('Berhasil masuk');
     }
 }

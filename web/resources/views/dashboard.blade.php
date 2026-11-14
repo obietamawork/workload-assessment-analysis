@@ -9,7 +9,7 @@
 
     @if (! $hasData)
         <x-page-header title="Dashboard" description="Ringkasan beban kerja dan potensi otomasi PT ABC." />
-        <x-empty-state message="Belum ada data. Impor file Excel dulu." :href="route('import.create')" action="Impor Excel" />
+        <x-empty-state message="Belum ada data. Impor file Excel terlebih dahulu." :href="route('import.create')" action="Impor Excel" />
     @else
         @php
             $fmt = fn (float $value) => number_format($value, 4, '.', '');
@@ -25,7 +25,7 @@
 
         <x-page-header title="Dashboard" description="Ringkasan beban kerja dan potensi otomasi PT ABC.">
             <x-slot:actions>
-                <a href="{{ route('export.index') }}" class="rounded-md border border-line bg-white px-4 py-2 text-sm font-semibold text-ink hover:bg-paper">Export laporan</a>
+                <a href="{{ route('export.index') }}" class="rounded-md border border-line bg-white px-4 py-2 text-sm font-semibold text-ink hover:bg-paper">Ekspor laporan</a>
             </x-slot:actions>
         </x-page-header>
 
@@ -34,16 +34,16 @@
             <section aria-labelledby="answer" class="rounded-lg border border-line bg-white p-6 xl:col-span-8">
                 <h2 id="answer" class="text-2xl font-semibold leading-tight tracking-tight text-ink sm:text-3xl tabular-nums">
                     @if ($analysed)
-                        {{ $fmt($totals['saving']) }} dari {{ $fmt($totals['fte']) }} FTE berpotensi dikurangi lewat otomasi.
+                        {{ $fmt($totals['saving']) }} dari {{ $fmt($totals['fte']) }} FTE berpotensi dikurangi melalui otomasi.
                     @else
                         Total beban kerja {{ $fmt($totals['fte']) }} FTE.
                     @endif
                 </h2>
                 <p class="mt-3 max-w-2xl text-ink-soft">
                     @if ($analysed)
-                        Itu {{ number_format($totals['saving_percent'], 1, '.', '') }}% dari beban kerja tahunan {{ $totals['employee_count'] }} karyawan di {{ $totals['department_count'] }} departemen, dihitung program dari {{ $totals['assessed_count'] }} aktivitas yang sudah dinilai AI.
+                        Itu {{ number_format($totals['saving_percent'], 1, '.', '') }}% dari beban kerja tahunan {{ $totals['employee_count'] }} karyawan di {{ $totals['department_count'] }} departemen, dihitung sistem dari {{ $totals['assessed_count'] }} aktivitas yang sudah dinilai AI.
                     @else
-                        Jalankan analisis AI untuk melihat berapa yang bisa dikurangi lewat otomasi dan apa yang perlu dikerjakan lebih dulu.
+                        Jalankan analisis AI untuk melihat berapa yang dapat dikurangi melalui otomasi dan apa yang perlu diprioritaskan.
                     @endif
                 </p>
                 <div class="mt-6">
@@ -118,12 +118,12 @@
                     <button type="submit" data-analysis-button @disabled($latestRun?->status->isActive()) class="w-full rounded-md bg-ink px-4 py-2.5 text-sm font-semibold text-white hover:bg-ink-soft disabled:cursor-not-allowed disabled:opacity-50">
                         Jalankan analisis AI
                     </button>
-                    <p class="mt-2 text-center text-xs text-muted">Jawaban yang sudah pernah dihitung diambil dari cache, tanpa biaya.</p>
+                    <p class="mt-2 text-center text-xs text-muted">Penilaian yang sudah pernah dibuat diambil dari cache, tanpa biaya tambahan.</p>
                 </form>
             </section>
         </div>
 
-        <x-section id="q1" number="1" title="Bagaimana AI menilai setiap aktivitas?" description="AI memberi level otomasi, alasan, dan rekomendasi untuk setiap aktivitas. Angka penghematannya dihitung program.">
+        <x-section id="q1" number="1" title="Bagaimana AI menilai setiap aktivitas?" description="AI memberi level otomasi, alasan, dan rekomendasi untuk setiap aktivitas. Angka penghematannya dihitung sistem.">
             <div class="grid grid-cols-1 gap-6 xl:grid-cols-12">
                 <x-card title="Detail aktivitas" :description="($analysed ? 'Penghematan terbesar' : 'Beban terbesar').', '.$topActivities->count().' dari '.$totals['activity_count'].' aktivitas'" :level="3" flush class="xl:col-span-8">
                     {{-- Daftar, bukan tabel: tetap terbaca di layar HP yang sempit. --}}
@@ -184,7 +184,7 @@
                             </div>
                             <div>
                                 <dt class="font-medium text-ink">Pembagian tugas</dt>
-                                <dd class="text-ink-soft">AI menilai level, alasan, dan rekomendasi. Semua angka dihitung program.</dd>
+                                <dd class="text-ink-soft">AI menilai level, alasan, dan rekomendasi. Semua angka dihitung sistem.</dd>
                             </div>
                         </dl>
                     </x-card>
@@ -217,7 +217,7 @@
             </div>
         </x-section>
 
-        <x-section id="q3" number="3" title="Apa yang sebaiknya diotomasi lebih dulu?" description="Kesimpulan dan urutan prioritas ditulis AI; angkanya tetap dihitung program.">
+        <x-section id="q3" number="3" title="Apa yang sebaiknya diotomasi terlebih dahulu?" description="Kesimpulan dan urutan prioritas ditulis AI; angkanya tetap dihitung sistem.">
             <div class="grid grid-cols-1 gap-6 xl:grid-cols-12">
                 <x-conclusion :result="$company" title="Kesimpulan AI untuk perusahaan" :fte="$totals['fte']" :saving="$totals['saving']" class="xl:col-span-8" />
 

@@ -15,7 +15,7 @@
         ],
         'Data' => [
             ['import.create', 'Impor data', 'import.*', 'upload'],
-            ['export.index', 'Export laporan', 'export.*', 'download'],
+            ['export.index', 'Ekspor laporan', 'export.*', 'download'],
         ],
         'Keamanan' => [
             ['security-log.index', 'Log keamanan', 'security-log.*', 'shield'],

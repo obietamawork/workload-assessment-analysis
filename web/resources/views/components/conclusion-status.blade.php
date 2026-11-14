@@ -1,6 +1,6 @@
 @props(['status'])
 {{-- Status kesimpulan AI sebagai teks. Hanya yang perlu perhatian yang diberi latar, supaya mata langsung ke sana. --}}
-@php($label = ['fresh' => 'terbaru', 'stale' => 'perlu diperbarui', 'waiting' => 'menunggu analisis'][$status] ?? $status)
+@php($label = ['fresh' => 'Terbaru', 'stale' => 'Perlu diperbarui', 'waiting' => 'Menunggu analisis'][$status] ?? $status)
 <span {{ $attributes->class([
     'inline-block whitespace-nowrap text-xs font-medium',
     'text-muted' => $status === 'fresh',

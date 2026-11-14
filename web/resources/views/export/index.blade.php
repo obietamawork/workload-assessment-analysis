@@ -1,5 +1,5 @@
-<x-layouts.app title="Export laporan">
-    <x-page-header title="Export laporan" description="Semua angka di file dihitung program dari data terbaru, jadi isinya selalu sama dengan yang tampil di aplikasi.">
+<x-layouts.app title="Ekspor laporan">
+    <x-page-header title="Ekspor laporan" description="Semua angka di file dihitung sistem dari data terbaru, jadi isinya selalu sama dengan yang tampil di aplikasi.">
         <x-slot:meta>
             {{ $totals['assessed_count'] }} dari {{ $totals['activity_count'] }} aktivitas sudah dinilai AI.
             @if ($latestRun?->finished_at)
@@ -18,8 +18,8 @@
             </x-slot:footer>
         </x-card>
 
-        <x-card title="Laporan Excel" description="Empat sheet untuk diolah lagi">
-            <p class="text-sm leading-relaxed text-ink-soft">Sheet Aktivitas, Grup, Karyawan, dan Departemen, termasuk kesimpulan dan prioritas. Teks yang diawali tanda rumus dinetralkan supaya tidak dijalankan Excel.</p>
+        <x-card title="Laporan Excel" description="Empat lembar kerja untuk diolah lebih lanjut">
+            <p class="text-sm leading-relaxed text-ink-soft">Lembar Aktivitas, Grup, Karyawan, dan Departemen, termasuk kesimpulan dan prioritas. Teks yang diawali tanda rumus dinetralkan agar tidak dijalankan sebagai rumus oleh Excel.</p>
             <x-slot:footer>
                 <a href="{{ route('export.excel') }}" class="{{ $download }}">Unduh Excel</a>
             </x-slot:footer>

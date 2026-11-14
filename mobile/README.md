@@ -8,7 +8,7 @@ Aplikasi Android yang **hanya membaca** dashboard dan hasil analisis AI lewat AP
 - **Dashboard:** total FTE, potensi penghematan, perbandingan departemen, sebaran level, grup teratas, dan kesimpulan AI perusahaan.
 - **Aktivitas:** daftar dengan pencarian dan filter level, serta detailnya (alasan, rekomendasi, penghematan, model, versi prompt).
 - **Grup:** aktivitas serupa lintas departemen, beserta anggotanya.
-- **Kesimpulan:** per departemen dan per karyawan, berisi ringkasan, prioritas, dan status "perlu diperbarui".
+- **Kesimpulan:** per departemen dan per karyawan, berisi ringkasan, prioritas, dan status "Perlu diperbarui".
 
 ## Keamanan
 

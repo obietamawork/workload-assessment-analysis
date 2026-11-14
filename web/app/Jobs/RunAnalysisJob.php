@@ -41,7 +41,7 @@ class RunAnalysisJob implements ShouldQueue
                 'status' => RunStatus::Failed,
                 'phase' => null,
                 'finished_at' => now(),
-                'message' => 'Worker berhenti di tengah analisis. Jalankan analisis lagi; hasil yang sudah berhasil diambil dari cache.',
+                'message' => 'Proses latar belakang berhenti di tengah analisis. Jalankan analisis lagi; hasil yang sudah selesai akan diambil dari cache.',
             ]);
     }
 }

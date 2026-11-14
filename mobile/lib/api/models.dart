@@ -36,7 +36,7 @@ class Priority {
   final String reason;
 }
 
-/// Kesimpulan AI. status: fresh, stale ("perlu diperbarui"), atau waiting ("menunggu analisis selesai").
+/// Kesimpulan AI. status: fresh, stale ("Perlu diperbarui"), atau waiting ("Menunggu analisis").
 class Conclusion {
   const Conclusion({required this.status, required this.summary, required this.priorities});
 
@@ -51,8 +51,8 @@ class Conclusion {
   final List<Priority> priorities;
 
   String? get statusLabel => switch (status) {
-        'stale' => 'perlu diperbarui',
-        'waiting' => 'menunggu analisis selesai',
+        'stale' => 'Perlu diperbarui',
+        'waiting' => 'Menunggu analisis',
         _ => null,
       };
 }

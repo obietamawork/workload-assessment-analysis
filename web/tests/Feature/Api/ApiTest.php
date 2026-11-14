@@ -65,7 +65,7 @@ class ApiTest extends TestCase
         $wrongPassword = $this->postJson('/api/v1/login', ['email' => 'demo@ptabc.test', 'password' => 'salah'])->assertStatus(422);
         $unknownEmail = $this->postJson('/api/v1/login', ['email' => 'tidak-ada@ptabc.test', 'password' => 'salah'])->assertStatus(422);
 
-        $this->assertSame('Email atau password salah.', $wrongPassword->json('message'));
+        $this->assertSame('Email atau kata sandi salah.', $wrongPassword->json('message'));
         $this->assertSame($wrongPassword->json('message'), $unknownEmail->json('message'));
         $this->assertSame(0, PersonalAccessToken::count());
     }

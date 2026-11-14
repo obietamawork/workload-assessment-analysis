@@ -2,7 +2,7 @@
     <x-page-header title="Aktivitas" description="Semua aktivitas hasil impor beserta penilaian AI-nya. Saring per departemen, level, status, atau grup." />
 
     @if ($matchingCount === 0 && ! array_filter($filters, fn ($value) => $value !== null && $value !== ''))
-        <x-empty-state message="Belum ada aktivitas. Impor file Excel dulu." :href="route('import.create')" action="Impor Excel" />
+        <x-empty-state message="Belum ada aktivitas. Impor file Excel terlebih dahulu." :href="route('import.create')" action="Impor Excel" />
     @else
         @php($fmt = fn (float $value) => number_format($value, 4, '.', ''))
         @php($field = 'mt-1.5 block w-full rounded-md border border-field bg-white px-3 py-2 text-sm text-ink placeholder:text-muted')
@@ -50,7 +50,7 @@
                     </select>
                 </label>
                 <div class="flex items-center justify-end gap-2 sm:col-span-2 xl:col-span-12">
-                    <a href="{{ route('activities.index') }}" class="rounded-md border border-line px-4 py-2 text-sm font-semibold text-ink hover:bg-paper">Reset</a>
+                    <a href="{{ route('activities.index') }}" class="rounded-md border border-line px-4 py-2 text-sm font-semibold text-ink hover:bg-paper">Hapus filter</a>
                     <button type="submit" class="rounded-md bg-ink px-4 py-2 text-sm font-semibold text-white hover:bg-ink-soft">Terapkan</button>
                 </div>
             </form>

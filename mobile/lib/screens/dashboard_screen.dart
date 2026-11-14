@@ -93,7 +93,7 @@ class DashboardScreen extends StatelessWidget {
                     children: [
                       Padding(
                         padding: const EdgeInsets.fromLTRB(16, 16, 16, 4),
-                        child: Text('Grup dengan penghematan terbesar', style: theme.textTheme.titleMedium),
+                        child: Text('Grup penghematan terbesar', style: theme.textTheme.titleMedium),
                       ),
                       for (final group in data.topGroups)
                         ListTile(

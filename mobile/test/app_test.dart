@@ -39,7 +39,7 @@ MockClient fakeServer({int loginStatus = 201}) => MockClient((request) async {
         case '/api/v1/login':
           return loginStatus == 201
               ? jsonResponse({'token': 'tok', 'token_type': 'Bearer', 'user': {'name': 'Demo PT ABC', 'email': 'demo@ptabc.test'}}, 201)
-              : jsonResponse({'message': 'Email atau password salah.'}, loginStatus);
+              : jsonResponse({'message': 'Email atau kata sandi salah.'}, loginStatus);
         case '/api/v1/dashboard':
           return jsonResponse(dashboardJson, 200);
         default:
@@ -59,9 +59,11 @@ void main() {
     await tester.pumpWidget(WorkloadApp(config: demoConfig, store: MemoryTokenStore(), httpClient: fakeServer(loginStatus: 422)));
     await tester.pumpAndSettle();
 
+    expect(find.text('Kata sandi'), findsOneWidget);
+
     await signIn(tester, password: 'salah');
 
-    expect(find.text('Email atau password salah.'), findsOneWidget);
+    expect(find.text('Email atau kata sandi salah.'), findsOneWidget);
     expect(find.text('Masuk'), findsOneWidget);
   });
 
@@ -75,8 +77,8 @@ void main() {
     expect(store.session?.token, 'tok');
     expect(find.text('16.7836'), findsOneWidget);
     // Kartu kesimpulan ada di bawah layar. ListView hanya membangun bagian yang terlihat, jadi gulir dulu seperti pengguna.
-    await tester.scrollUntilVisible(find.text('perlu diperbarui'), 300, scrollable: find.byType(Scrollable).first);
-    expect(find.text('perlu diperbarui'), findsOneWidget);
+    await tester.scrollUntilVisible(find.text('Perlu diperbarui'), 300, scrollable: find.byType(Scrollable).first);
+    expect(find.text('Perlu diperbarui'), findsOneWidget);
     expect(find.textContaining('Potensi otomasi terbesar'), findsOneWidget);
   });
 

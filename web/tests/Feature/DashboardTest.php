@@ -13,7 +13,7 @@ class DashboardTest extends TestCase
     public function test_empty_dashboard_links_to_the_import_page(): void
     {
         $this->actingAs(User::factory()->create())->get('/')
-            ->assertSee('Belum ada data. Impor file Excel dulu.')
+            ->assertSee('Belum ada data. Impor file Excel terlebih dahulu.')
             ->assertSee('href="'.route('import.create').'"', false);
     }
 

@@ -41,11 +41,11 @@ class ExcelReportExporter
         ]));
 
         $this->fill($book->createSheet(), 'Grup', [
-            'Kode grup', 'Nama grup', 'Deskripsi', 'Jumlah aktivitas', 'Jumlah departemen', 'Level seragam',
+            'Kode grup', 'Nama grup', 'Deskripsi', 'Jumlah aktivitas', 'Jumlah departemen', 'Level anggota',
             'Total FTE', 'Total hemat FTE', 'Hemat (%)',
         ], $this->report->groups()->map(fn (array $g) => [
             $g['code'], $g['name'], $g['description'], $g['activity_count'], $g['department_count'],
-            $g['consistent'] ? 'Ya' : 'Tidak', $g['fte'], $g['saving'], round($g['saving_percent'], 1),
+            $g['consistent'] ? 'Seragam' : 'Berbeda', $g['fte'], $g['saving'], round($g['saving_percent'], 1),
         ]));
 
         $this->fill($book->createSheet(), 'Karyawan', [
@@ -76,7 +76,7 @@ class ExcelReportExporter
         $status = match ($view['status']) {
             'fresh' => 'Terbaru',
             'stale' => 'Perlu diperbarui',
-            default => 'Menunggu analisis selesai',
+            default => 'Menunggu analisis',
         };
         $priorities = collect($view['priorities'])
             ->map(fn (array $p, int $i) => ($i + 1).". {$p['label']} — {$p['reason']}")

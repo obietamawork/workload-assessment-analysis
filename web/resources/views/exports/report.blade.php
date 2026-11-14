@@ -24,11 +24,11 @@
     </style>
 </head>
 <body>
-    @php($statusLabel = ['fresh' => 'terbaru', 'stale' => 'perlu diperbarui', 'waiting' => 'menunggu analisis selesai'])
+    @php($statusLabel = ['fresh' => 'Terbaru', 'stale' => 'Perlu diperbarui', 'waiting' => 'Menunggu analisis'])
     @php($fmt = fn (float $value) => number_format($value, 4, '.', ''))
 
     <h1>Laporan Workload Assessment Analysis</h1>
-    <p class="muted">PT ABC · dibuat {{ $generatedAt->timezone(config('app.timezone'))->format('d-m-Y H:i') }} · model AI {{ $model }} · semua angka dihitung program</p>
+    <p class="muted">PT ABC · dibuat {{ $generatedAt->timezone(config('app.timezone'))->format('d-m-Y H:i') }} · model AI {{ $model }} · semua angka dihitung sistem</p>
 
     <h2>Ringkasan</h2>
     <table>
@@ -75,7 +75,7 @@
 
     <h2>Grup prioritas (penghematan terbesar)</h2>
     <table>
-        <tr><th>Grup</th><th class="num">Aktivitas</th><th class="num">Departemen</th><th class="num">Total FTE</th><th class="num">Hemat FTE</th><th>Level seragam</th></tr>
+        <tr><th>Grup</th><th class="num">Aktivitas</th><th class="num">Departemen</th><th class="num">Total FTE</th><th class="num">Hemat FTE</th><th>Level anggota</th></tr>
         @foreach ($groups->take(10) as $group)
             <tr>
                 <td>{{ $group['name'] }}</td>
@@ -83,7 +83,7 @@
                 <td class="num">{{ $group['department_count'] }}</td>
                 <td class="num">{{ $fmt($group['fte']) }}</td>
                 <td class="num">{{ $fmt($group['saving']) }}</td>
-                <td>{{ $group['consistent'] ? 'Ya' : 'Tidak' }}</td>
+                <td>{{ $group['consistent'] ? 'Seragam' : 'Berbeda' }}</td>
             </tr>
         @endforeach
     </table>
@@ -119,7 +119,7 @@
     <div class="page-break"></div>
     <h2>Lampiran: daftar aktivitas</h2>
     @if ($activities->count() < $activityTotal)
-        <p class="muted">Lampiran menampilkan {{ $activities->count() }} dari {{ $activityTotal }} aktivitas (urut kode) supaya PDF tetap ringan. Daftar lengkap ada di export Excel dan results.json.</p>
+        <p class="muted">Lampiran menampilkan {{ $activities->count() }} dari {{ $activityTotal }} aktivitas (urut kode) agar PDF tetap ringan. Daftar lengkap tersedia di ekspor Excel dan results.json.</p>
     @else
         <p class="muted">Semua {{ $activityTotal }} aktivitas.</p>
     @endif

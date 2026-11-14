@@ -28,7 +28,7 @@ class ImportPageTest extends TestCase
 
     public function test_import_page_shows_form_and_sample_button(): void
     {
-        $this->get('/import')->assertOk()->assertSee('Unggah dan impor')->assertSee('Pakai dataset contoh');
+        $this->get('/import')->assertOk()->assertSee('Unggah dan impor')->assertSee('Gunakan dataset contoh</button>', false);
     }
 
     public function test_valid_upload_is_imported_and_the_file_is_deleted(): void
