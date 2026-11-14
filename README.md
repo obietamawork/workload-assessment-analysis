@@ -313,7 +313,8 @@ web/                        Aplikasi Laravel 13
   app/Services/Import/      Pembaca .xlsx, validator, importer
   app/Services/Reporting/   Rekap angka, results.json, Excel, PDF
   resources/prompts/        Prompt AI dan JSON Schema-nya
-  database/data/            Dataset contoh, label acuan, snapshot jawaban AI
+  database/data/            Dataset Excel (workload_assessment_dataset.xlsx), label acuan, snapshot jawaban AI
   tests/                    231 tes otomatis
+mobile/                     Aplikasi Flutter (Android) yang membaca API Laravel; cara menjalankan di mobile/README.md
 docs/erd/                   ERD (PNG dan Mermaid)
 ```
