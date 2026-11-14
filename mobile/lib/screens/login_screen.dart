@@ -75,7 +75,9 @@ class _LoginScreenState extends State<LoginScreen> {
                         keyboardType: TextInputType.url,
                         decoration: const InputDecoration(
                           labelText: 'Alamat server',
-                          helperText: 'Emulator: http://10.0.2.2:8000 · HP lewat USB: http://localhost:8000',
+                          helperText: 'Emulator: http://10.0.2.2:8000\nHP lewat USB: http://localhost:8000',
+                          // Satu alamat per baris; ruang cadangan untuk pengguna yang memakai huruf besar di HP.
+                          helperMaxLines: 4,
                           border: OutlineInputBorder(),
                         ),
                         validator: (value) => (value ?? '').trim().isEmpty ? 'Alamat server wajib diisi.' : null,

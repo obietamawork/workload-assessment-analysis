@@ -66,6 +66,9 @@ class GroupDetailScreen extends StatelessWidget {
           return ListView(
             padding: const EdgeInsets.all(12),
             children: [
+              // Judul di AppBar terpotong kalau panjang; nama lengkap tetap terbaca di sini.
+              Text(summary.name, style: Theme.of(context).textTheme.titleLarge),
+              const SizedBox(height: 4),
               Text(summary.description),
               const SizedBox(height: 8),
               GridView.count(

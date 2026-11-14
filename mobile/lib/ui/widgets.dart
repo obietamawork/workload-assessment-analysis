@@ -175,7 +175,7 @@ class ConclusionCard extends StatelessWidget {
             Text(conclusion.summary ?? 'Belum ada kesimpulan. Kesimpulan ditulis setelah semua aktivitas di lingkup ini selesai dinilai AI.'),
             const SizedBox(height: 8),
             Text(
-              'Estimasi pengurangan beban kerja (dihitung program): ${fte(numbers.saving)} FTE dari ${fte(numbers.fte)} FTE.',
+              'Estimasi pengurangan beban kerja (dihitung sistem): ${fte(numbers.saving)} FTE dari ${fte(numbers.fte)} FTE.',
               style: theme.textTheme.bodySmall,
             ),
             if (conclusion.priorities.isNotEmpty) ...[

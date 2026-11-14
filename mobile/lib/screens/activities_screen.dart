@@ -191,9 +191,9 @@ class ActivityDetailScreen extends StatelessWidget {
                   child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                     Text('Data dan beban kerja', style: theme.textTheme.titleMedium),
                     row('Karyawan', '${a.employeeName} · ${a.departmentName}'),
-                    row('Frekuensi', a.frequency),
+                    row('Frekuensi', frequencyLabel(a.frequency)),
                     row('Volume × durasi', '${a.volume} × ${a.durationMinutes} menit'),
-                    row('Menit per tahun', '${a.annualMinutes}'),
+                    row('Menit per tahun', thousands(a.annualMinutes)),
                     row('FTE', fte(a.fte)),
                   ]),
                 ),
@@ -209,7 +209,7 @@ class ActivityDetailScreen extends StatelessWidget {
                     if (a.level != null) ...[
                       row('Alasan', a.reason ?? '—'),
                       row('Rekomendasi', a.recommendation ?? '—'),
-                      row('Penghematan FTE', '${a.saving == null ? '—' : fte(a.saving!)} (dihitung program)'),
+                      row('Penghematan FTE', '${a.saving == null ? '—' : fte(a.saving!)} (dihitung sistem)'),
                     ] else if (a.error != null)
                       row('Pesan', a.error!),
                     const Divider(),
