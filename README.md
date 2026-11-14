@@ -41,7 +41,7 @@ Akun demo hanya dibuat di lingkungan lokal (`APP_ENV=local`).
 **Langkah mencoba dari nol sampai hasil AI:**
 
 1. **Impor:** buka menu **Impor data**, lalu klik **Gunakan dataset contoh** (60 aktivitas, 20 karyawan, 4 departemen).
-2. **Dashboard:** klik **Jalankan analisis AI**. Progres diperbarui otomatis sampai "Selesai".
+2. **Analisis AI:** buka menu **Analisis AI**, lalu klik **Jalankan analisis AI** (tombol yang sama juga ada di dashboard). Progres diperbarui otomatis sampai "Selesai".
 3. Lihat hasil di **Aktivitas**, **Grup**, **Departemen**, dan **Karyawan**.
 4. Unduh `results.json`, Excel, dan PDF dari menu **Ekspor laporan**.
 
@@ -67,13 +67,15 @@ Akun demo hanya dibuat di lingkungan lokal (`APP_ENV=local`).
 | Kebutuhan | Di aplikasi |
 |---|---|
 | 1. Login | Login dengan batas percobaan, pesan error umum, dan sesi baru setiap login. Akun demo tercantum di atas. |
-| 2. Import Excel | Halaman **Impor**: unggah `.xlsx` atau pakai dataset contoh. Impor bersifat semua-atau-tidak-sama-sekali, dengan pesan error per baris. |
-| 3. Analisis AI | Level, alasan, dan rekomendasi per aktivitas, di halaman **Aktivitas** dan detailnya. |
+| 2. Import Excel | Halaman **Impor data**: unggah `.xlsx` atau gunakan dataset contoh. Impor bersifat semua-atau-tidak-sama-sekali, dengan pesan error per baris. Dua cara impor: **Gabungkan** (bentrok ID dengan data lama ditolak) atau **Ganti semua data** (dengan konfirmasi). Lihat [Impor beberapa file](#impor-beberapa-file). |
+| 3. Analisis AI | Level, alasan, dan rekomendasi per aktivitas, di halaman **Aktivitas** dan detailnya. Menu **Analisis AI** menjelaskan tiga tahap kerjanya dan menampilkan status serta riwayat analisis. |
 | 4. Kesimpulan AI | Ringkasan dan prioritas per karyawan, per departemen, dan untuk perusahaan, dengan estimasi pengurangan FTE yang dihitung sistem. |
 | 5. Dashboard | Total FTE, potensi penghematan, grafik perbandingan departemen, sebaran level, grup prioritas, dan detail aktivitas. |
 | 6. Grouping | Halaman **Grup**: aktivitas serupa lintas karyawan dan departemen, beserta total FTE, penghematan, dan tanda konsistensi level. |
 | 7. Export | `results.json`, laporan Excel (4 sheet), dan laporan PDF. |
 | Nilai plus: Flutter | Aplikasi Android di folder `mobile/` (lihat [`mobile/README.md`](mobile/README.md)), memakai API v1 hanya-baca dengan token Sanctum. Lihat [API](#api-untuk-aplikasi-flutter). |
+
+Semua daftar (Aktivitas, Grup, Departemen, Karyawan, dan Log keamanan) bisa diurutkan dengan mengeklik judul kolom. Kecuali Departemen, daftar juga bisa dicari atau difilter dan dibagi per halaman (25 baris, diatur di `workload.lists.per_page`).
 
 ERD database ada di [`docs/erd/erd.png`](docs/erd/erd.png). Sumber Mermaid-nya ada di `docs/erd/erd.mmd`.
 
@@ -93,6 +95,18 @@ Excel ──► impor + validasi ──► hitung FTE ..........................
 ```
 
 Analisis berjalan di **worker** (queue database), jadi website tetap bisa dipakai selama analisis berlangsung. Hanya satu run yang boleh aktif dalam satu waktu.
+
+**Kenapa analisis tidak berjalan otomatis saat impor?** Tahap A mengelompokkan aktivitas serupa dari **seluruh data sekaligus**. Kalau AI dijalankan per file, aktivitas serupa yang ada di file berbeda tidak akan pernah masuk satu grup, dan setiap file memicu run berbayar sendiri. Karena itu impor dan analisis dipisah: impor semua file lebih dulu, lalu jalankan analisis sekali dari menu **Analisis AI**.
+
+### Impor beberapa file
+
+| Cara | Yang terjadi |
+|---|---|
+| **Gabungkan** (bawaan) | `activity_id` baru ditambahkan, dan yang sudah ada diperbarui. Data lain tetap. Impor **ditolak seluruhnya** kalau sebuah `activity_id` sudah dipakai karyawan lain, atau `employee_id` sudah terdaftar dengan nama atau departemen lain. Pesannya menyebut baris dan pemilik lamanya, jadi tidak ada data yang tertimpa diam-diam. Ini sesuai aturan "activity_id unik sesuai dataset". |
+| **Ganti semua data** (wajib dikonfirmasi) | Aktivitas, karyawan, departemen, hasil analisis, grup, dan kesimpulan dihapus, lalu diganti isi file, dalam **satu transaksi**. Kalau file gagal divalidasi, data lama utuh. Riwayat impor, riwayat analisis, log keamanan, dan **cache AI** tetap disimpan, jadi data yang sama tidak dianalisis dan dibayar ulang. |
+
+- **Dataset contoh** tidak pernah dicampur dengan data lain. Kalau sudah ada data, dataset contoh menggantikannya setelah dikonfirmasi.
+- **Selama analisis AI berjalan, impor ditolak.** Impor dan tombol analisis memakai kunci yang sama, jadi analisis juga tidak bisa dimulai di tengah impor.
 
 ### Rumus FTE
 
@@ -259,12 +273,12 @@ Audit dependensi sebelum pengumpulan: `composer audit` tidak menemukan advisori,
 docker compose exec app php artisan test
 ```
 
-Ada 200 tes otomatis, mencakup:
+Ada 222 tes otomatis, mencakup:
 - rumus FTE dengan angka acuan;
-- impor dan file berbahaya;
+- impor, file berbahaya, dan bentrok data antar-file;
 - klien AI, validator, retry, cache, dan pemutus;
 - alur analisis lengkap dengan AI palsu yang menjawab sesuai isi permintaan;
-- semua halaman, export, dan API;
+- semua halaman (termasuk cari, filter, urutan, dan halaman), ekspor, dan API;
 - tes keamanan.
 
 Tes **tidak pernah** memanggil API AI sungguhan, karena semua panggilan dipalsukan (`Http::fake`), jadi aman dari biaya.
@@ -298,6 +312,6 @@ web/                        Aplikasi Laravel 13
   app/Services/Reporting/   Rekap angka, results.json, Excel, PDF
   resources/prompts/        Prompt AI dan JSON Schema-nya
   database/data/            Dataset contoh, label acuan, snapshot jawaban AI
-  tests/                    200 tes otomatis
+  tests/                    222 tes otomatis
 docs/erd/                   ERD (PNG dan Mermaid)
 ```
