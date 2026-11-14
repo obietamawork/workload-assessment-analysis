@@ -28,7 +28,7 @@ Prasyarat: Flutter 3.50 (Dart 3.14) atau lebih baru, JDK 17 atau lebih baru, dan
 cd mobile
 flutter pub get
 flutter analyze                                 # analisis kode: tanpa temuan
-flutter test                                    # 16 tes unit dan widget
+flutter test                                    # 18 tes unit dan widget
 flutter run --dart-define=DEMO_BUILD=true       # emulator; alamat server: http://10.0.2.2:8000
 ```
 
@@ -40,6 +40,11 @@ flutter run --dart-define=DEMO_BUILD=true       # emulator; alamat server: http:
 ## Emulator tanpa Android Studio
 
 Cara ini yang dipakai saat pengembangan di Windows. Kebutuhannya hanya JDK, Android command-line tools, dan fitur Windows **Windows Hypervisor Platform** (WHPX) yang aktif, supaya emulator memakai prosesor langsung.
+
+**Persiapan:**
+- **Command-line tools:** unduh *Command line tools only* dari halaman unduhan Android Studio (developer.android.com/studio), lalu ekstrak ke `%LOCALAPPDATA%\Android\Sdk\cmdline-tools\latest`.
+- **Variabel dan PATH:** isi `ANDROID_HOME` dengan folder SDK dan `JAVA_HOME` dengan folder JDK. Tambahkan juga tiga folder di dalam SDK ke PATH: `cmdline-tools\latest\bin`, `platform-tools`, dan `emulator`.
+- **Lisensi:** `android sdk install` otomatis mencatat persetujuan **lisensi Android SDK** dari Google, tanpa bertanya. Dengan menjalankannya, Anda menyetujui lisensi itu.
 
 ```powershell
 # 1. Paket SDK, dipasang satu per satu. cmdline-tools versi 23 memakai perintah `android sdk`;
@@ -60,5 +65,9 @@ flutter config --android-sdk "$env:LOCALAPPDATA\Android\Sdk" --jdk-dir "C:\path\
 flutter build apk --release --dart-define=DEMO_BUILD=true
 adb install -r build/app/outputs/flutter-apk/app-release.apk
 ```
+
+Profil Pixel 7 dari `avdmanager` sudah memakai RAM 2 GB. Sebelum emulator pertama kali dinyalakan, ubah dua baris di `%USERPROFILE%\.android\avd\workload_pixel7.avd\config.ini`:
+- `hw.keyboard=yes`, supaya bisa mengetik dengan keyboard laptop;
+- `hw.gpu.enabled=yes`, supaya tampilan lebih lancar.
 
 **Sudah diuji** di emulator Pixel 7 dengan Android 16 (API 36) pada 14 November 2026. Yang dicoba: login, dashboard, daftar dan detail aktivitas, grup, kesimpulan per departemen dan per karyawan, lalu keluar. Saat keluar, token dicabut di server: tokennya hilang dari database dan log keamanan mencatat `token.revoked`.

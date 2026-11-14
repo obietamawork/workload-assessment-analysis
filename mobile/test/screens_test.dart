@@ -137,6 +137,9 @@ void main() {
     // Satu alamat per baris, supaya baris tidak terputus di tengah alamat.
     const hint = 'Emulator: http://10.0.2.2:8000\nHP lewat USB: http://localhost:8000';
     expect(find.text(hint), findsOneWidget);
+    // Huruf di tes widget adalah huruf khusus tes (setiap huruf selebar kotak), jadi petunjuk ini butuh 4 baris
+    // di sini, sedangkan di HP sungguhan cukup 2 baris (dicek dengan screenshot emulator). Kalau huruf atau
+    // bawaan Flutter berubah, tes ini gagal dengan jelas; ia tidak bisa diam-diam lulus saat teksnya terpotong.
     expect(tester.renderObject<RenderParagraph>(find.text(hint)).didExceedMaxLines, isFalse);
   });
 }
