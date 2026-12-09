@@ -2,7 +2,7 @@
 
 A Laravel 13 web app, with a Flutter companion app, that measures employee workload in FTE and uses an LLM to judge how automatable each activity is, while every number is calculated by code.
 
-**My role:** sole developer, covering architecture, backend, AI integration, web UI, the Flutter app, tests and documentation. I built it as a take-home case study for a job application in about 32 hours (12–14 November 2026, 57 commits).
+**My role:** sole developer, covering architecture, backend, AI integration, web UI, the Flutter app, tests and documentation. I built it as a take-home case study for a job application in about 32 hours (13–14 November 2026, 57 commits).
 
 ![Dashboard: 8.2328 of 16.7836 FTE could be reduced through automation](docs/screenshots/web-dashboard.png)
 
