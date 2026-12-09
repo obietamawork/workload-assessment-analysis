@@ -1,23 +1,226 @@
-# Workload Assessment Analysis · PT ABC
+# Workload Assessment Analysis
 
-Aplikasi web Laravel 13 yang menghitung beban kerja karyawan dalam satuan FTE (*full time equivalent*), lalu memakai AI untuk menjawab tiga pertanyaan bisnis PT ABC:
+A Laravel 13 web app, with a Flutter companion app, that measures employee workload in FTE and uses an LLM to judge how automatable each activity is, while every number is calculated by code.
 
-1. **Bagaimana AI menilai setiap aktivitas?** Level otomasi (high/medium/low), alasan, dan rekomendasi.
-2. **Berapa beban kerja yang bisa dikurangi?** Estimasi penghematan FTE.
-3. **Apa yang sebaiknya diotomasi lebih dulu?** Prioritas per karyawan, per departemen, dan untuk perusahaan.
+**My role:** sole developer, covering architecture, backend, AI integration, web UI, the Flutter app, tests and documentation. I built it as a take-home case study for a job application in about 32 hours (12–14 November 2026, 57 commits).
 
-Dua prinsip dipegang di seluruh aplikasi:
+![Dashboard: 8.2328 of 16.7836 FTE could be reduced through automation](docs/screenshots/web-dashboard.png)
 
-- **AI menilai, program menghitung.** AI hanya memberi penilaian dan narasi. Semua angka (FTE, penghematan, total) dihitung oleh kode.
-- **Security first dan zero trust.** Tidak ada permintaan, isi Excel, maupun jawaban AI yang dipercaya begitu saja. Detailnya ada di bagian [Keamanan](#keamanan).
+## Highlights
+
+- **The AI judges, the code calculates.** The model returns only a level (high, medium or low), a reason and a recommendation. FTE, savings and every total are computed by code, and the validator rejects any AI summary that contains a digit.
+- **AI output that can be trusted.** Responses must match a strict JSON Schema and pass program-side validation, with corrective re-asks when they don't. Transient errors are retried with backoff, a circuit breaker stops runs that cannot succeed, and a SHA-256 response cache means re-running unchanged data makes 0 API calls.
+- **Consistent ratings for similar work.** One call groups similar activities across employees and departments, then each group is rated in a single call. Against a reference labelling I wrote by hand, 47 of 60 levels match (78.3%).
+- **Security first, zero trust at the application level.** Every route except login requires authentication, and a test enumerates all routes to prove it. The mobile app gets read-only tokens that expire after 8 hours. Spreadsheet text and AI output are treated as untrusted input, and exports are safe from formula injection.
+- **Easy to review.** Setup needs only Docker, and there are 231 Laravel tests and 18 Flutter tests. A cached snapshot of a real AI run ships with the seeder, so reviewers can see real AI results without an API key and at zero cost.
+
+**Stack:** PHP 8.4, Laravel 13, SQLite, Laravel Sanctum, Tailwind CSS 4, Chart.js, PhpSpreadsheet, Dompdf, OpenRouter, Flutter 3.50 (Dart 3.14), Docker Compose.
 
 ---
 
-## Panduan cepat
+## The task
 
-**Kebutuhan:** Docker Desktop (dengan Docker Compose). PHP, Composer, dan Node tidak perlu dipasang di komputer; semuanya berjalan di dalam container. API key AI **tidak** diperlukan untuk mencoba aplikasi.
+The brief describes a fictional consumer goods company, "PT ABC". Its employees log their work activities, the system turns them into workload in FTE (full-time equivalent), and management wants AI to answer three questions:
 
-Jalankan perintah berikut berurutan dari folder utama project:
+1. How does the AI rate each activity's automation potential, and why?
+2. How much workload could automation remove?
+3. What should be automated first, per employee, per department and for the whole company?
+
+The required features were a demo login, Excel import of a dataset I had to create myself (at least 50 activities, 10 employees and 3 departments, some deliberately similar), per-activity AI analysis, AI conclusions with estimated FTE reduction and priorities, a dashboard, grouping of similar activities, and PDF, Excel and `results.json` exports. The AI output had to be structured, validated and consistent for similar activities. The system also had to survive API failures, retry, and cache results so unchanged data is never analysed twice. A Flutter app reading the Laravel API was a bonus.
+
+## Screenshots
+
+The interface is in Indonesian, the language of the brief.
+
+| Activity detail: the AI rating next to the FTE calculation | Similar activities grouped across departments |
+|---|---|
+| ![Activity detail page for ACT-0001](docs/screenshots/web-activity-detail.png) | ![Groups page with total FTE and potential savings per group](docs/screenshots/web-groups.png) |
+| **AI analysis: three stages; this run served all 56 steps from the cache** | **Flutter app (Android): dashboard and activity detail** |
+| ![AI analysis page with run history](docs/screenshots/web-analysis.png) | <img src="docs/screenshots/mobile-dashboard.png" alt="Flutter dashboard" width="48%"> <img src="docs/screenshots/mobile-activity.png" alt="Flutter activity detail" width="48%"> |
+
+---
+
+## How it works
+
+### Architecture
+
+```mermaid
+flowchart LR
+    browser(["Browser"]) -->|"session login"| web
+    phone(["Flutter Android app"]) -->|"/api/v1, read-only token"| web
+    subgraph docker ["Docker Compose (bound to 127.0.0.1)"]
+        web["Laravel 13 web app<br/>import, dashboard, exports, API"]
+        worker["Queue worker<br/>runs the analysis job"]
+        db[("SQLite<br/>data, job queue,<br/>AI response cache")]
+        web -->|"queue an analysis run"| db
+        worker -->|"take the job, read data,<br/>write results"| db
+    end
+    worker -->|"cache miss only"| openrouter["OpenRouter API<br/>deepseek-v4.1-flash-1017"]
+```
+
+The analysis runs in a queue worker, so the website stays usable while it runs. Only one run can be active at a time: starting a run and importing share a lock.
+
+### Pipeline
+
+```
+Excel ─► import + validation ─► FTE per activity ..................................... code
+      ─► Stage A  group similar activities (1 call for the whole dataset) ............. AI
+      ─► Stage B  rate each group: level, reason, recommendation ...................... AI
+      ─► FTE savings = FTE × saving rate for the level ................................ code
+      ─► Stage C  conclusions per employee, department and company ... AI writes, code supplies the numbers
+      ─► dashboard, PDF / Excel / results.json, API
+```
+
+Import and analysis are separate steps on purpose. Stage A groups activities from **all** the data at once, so similar activities from different files land in the same group, and importing several files does not trigger several paid runs. You import everything first, then start one analysis.
+
+The orchestration lives in [`AnalysisRunner.php`](web/app/Services/Analysis/AnalysisRunner.php).
+
+### FTE formula
+
+```
+annual_minutes        = volume × duration_minutes × occurrences_per_year
+                        (daily = 250 work days, weekly = 50 work weeks, monthly = 12 months)
+FTE                   = annual_minutes ÷ 120,000      (250 days × 480 minutes = one full-time year)
+estimated_fte_saving  = FTE × saving_rate[level]      (high 70%, medium 40%, low 10%)
+```
+
+**Example, ACT-0001** (entering supplier invoices): 7 invoices × 10 minutes, daily, gives 7 × 10 × 250 = 17,500 minutes a year. 17,500 ÷ 120,000 = **0.1458 FTE**. The AI rated it high, so the saving is 0.1458 × 70% = **0.1021 FTE**.
+
+- The formula is in [`FteCalculator.php`](web/app/Services/Workload/FteCalculator.php), and the saving per level in [`AutomationLevel.php`](web/app/Enums/AutomationLevel.php).
+- All assumptions (minutes per day, work days, saving rates) are configured in [`config/workload.php`](web/config/workload.php).
+- Numbers are stored unrounded and rounded to 4 decimals only for display and export, so totals are summed from unrounded values.
+- Savings are computed when read, not stored, so they always follow the latest volume and level.
+
+### High, medium and low
+
+| Level | Main traits | Typical solution | FTE saving assumed |
+|---|---|---|---|
+| **High** | Repetitive, clear rules, structured or digitisable data, almost no human decisions. | RPA, OCR, system integration, automated reports, data-driven chatbots. | **70%** |
+| **Medium** | Some steps can be automated, but people still check results, handle exceptions or approve. | AI-drafted documents or recommendations, digital approval flows. | **40%** |
+| **Low** | The core is judgement, negotiation, empathy, relationships, creativity or physical presence. | Small helpers such as scheduling or automatic meeting notes. | **10%** |
+
+The rates are deliberately neither 100% nor 0%: high-level automation still needs supervision and exception handling, and low-level work can still use small tools. The rubric the model receives is in [`resources/prompts/analysis.md`](web/resources/prompts/analysis.md).
+
+### AI model and prompts
+
+- **Provider and model:** OpenRouter with a pinned model version, `deepseek/deepseek-v4.1-flash-1017`. I chose it because it supports structured output (JSON Schema), `seed` and `temperature`, and it is fast and cheap.
+- **Every request uses:**
+  - `response_format` of type `json_schema` with `strict: true`;
+  - `temperature` 0 and a fixed `seed`;
+  - reasoning ("thinking") mode turned off, for speed and cost;
+  - `provider.require_parameters: true`, so only providers that support all of the above are used;
+  - `provider.data_collection: "deny"`, so only providers that do not store or train on the data are used.
+- **Prompts live in separate files:** [`grouping.md`](web/resources/prompts/grouping.md), [`analysis.md`](web/resources/prompts/analysis.md) and [`conclusion.md`](web/resources/prompts/conclusion.md), each with a JSON Schema in [`resources/prompts/schemas/`](web/resources/prompts/schemas/).
+- **Prompt versioning:** the version is the first 12 characters of the SHA-256 of the prompt and its schema ([`Prompt.php`](web/app/Services/Ai/Prompt.php)). Any edit creates a new version, and old cached answers stop being used.
+
+The client is [`OpenRouterClient.php`](web/app/Services/Ai/OpenRouterClient.php).
+
+### Validation, retry and cache
+
+**Every AI answer is validated by code before use** ([`app/Services/Ai/Validation/`](web/app/Services/Ai/Validation/)):
+
+- every activity lands in exactly one group and is rated exactly once, with no unknown codes;
+- the level is only high, medium or low;
+- reasons and recommendations have sensible lengths;
+- priorities may only use codes that were provided;
+- conclusion summaries may not contain numbers, because numbers belong to the code.
+
+An invalid answer is sent back to the model with the list of errors, at most twice.
+
+**Transient failures** (connection errors, 408, 429, 5xx) are retried 3 times after 10, 30 and 60 seconds, and a `Retry-After` header is respected. **Permanent failures** (bad key, no credit, unknown model) are not retried.
+
+**Circuit breaker.** If a failure affects every call, or 3 steps fail in a row, the remaining steps are skipped so the user does not wait for nothing. One failed group, for example one blocked by moderation, does not stop the others.
+
+**Cache.** The key is the SHA-256 of the stage, model, prompt version and input data. Only valid answers are stored, and cached answers are validated again before use. The logic is in [`AiGateway.php`](web/app/Services/Ai/AiGateway.php).
+
+| What changed | AI calls on the next run |
+|---|---|
+| Nothing | 0 |
+| The volume of one activity | No new ratings; only the conclusions whose numbers changed |
+| The description of one activity | Grouping, the affected group, and the affected conclusions |
+
+### Consistency for similar activities
+
+1. Grouping is a single call, so the model sees every activity at once.
+2. Rating is per group, so similar activities are rated together in one answer.
+3. Temperature 0, a fixed seed, a pinned model version and the cache keep results stable.
+4. Groups whose members still received different levels are flagged on the Groups page.
+
+### Evaluation against reference labels
+
+`php artisan workload:evaluate` compares the AI results with reference labels I wrote for the sample dataset ([`label-acuan.json`](web/database/data/label-acuan.json), explained in [`docs/dataset/label-acuan.md`](docs/dataset/label-acuan.md)). Results of the real run:
+
+| Measure | Result |
+|---|---|
+| Levels that match | 47 of 60 (78.3%) |
+| Twin groups found intact | 9 of 13 |
+| Number of groups, AI vs. reference | 30 vs. 32 |
+
+Almost every mismatch sits on the medium/high boundary. For example, the AI rates archiving and routine emails as high, where the reference says medium. The four twin groups the AI split apart have different automation solutions, which is what the grouping prompt asks for.
+
+---
+
+## Outputs
+
+- **`results.json`** has the format the brief asked for: `{"activities": [...]}` with `activity_id`, `automation_level`, `reason`, `recommendation`, `group_id`, `fte`, `estimated_fte_saving` and `status`, sorted by `activity_id`. Activities that have not been analysed successfully get `null` for the AI fields and the saving. The file is always generated by the app ([`ResultsExporter.php`](web/app/Services/Reporting/ResultsExporter.php)), never written by hand.
+- **Excel report:** four sheets (activities, groups, employees, departments), including conclusions and priorities. Text that starts with `=`, `+`, `-` or `@` gets a quote prefix, so it is never run as a formula.
+- **PDF report:** summary and company conclusion, a department comparison chart, priority groups, department conclusions, an employee table, and an activity appendix capped at 300 rows (the full list is in the Excel report). The PDF renderer cannot fetch remote URLs, run PHP or JavaScript, or read files outside its template folder.
+
+## Mobile app and API
+
+The Flutter app in [`mobile/`](mobile/) is read-only: it shows the dashboard, activities, groups, and conclusions per department and employee. Importing, analysis and exports stay on the website. Its token sits in the device's secure storage (Android Keystore), and builds other than the demo build require HTTPS. Setup and the emulator guide are in [`mobile/README.md`](mobile/README.md).
+
+The API lives under `/api/v1` and always answers in JSON:
+
+| Endpoint | Purpose |
+|---|---|
+| `POST /login` | Returns a token with only the `read` ability, valid for 8 hours. Limited to 5 attempts per email and IP. |
+| `POST /logout` | Revokes the current token. |
+| `GET /me`, `GET /dashboard` | The current user; totals, level distribution, department comparison, top groups and the company conclusion. |
+| `GET /activities`, `GET /activities/{code}` | Filter by department, level, status, group or text; detail includes reason, recommendation, model and prompt version. |
+| `GET /groups`, `GET /groups/{code}` | Groups and their members. |
+| `GET /departments`, `GET /departments/{id}` | Figures, conclusion, priorities and employees. |
+| `GET /employees`, `GET /employees/{code}` | Figures, conclusion, priorities and activities. |
+
+## Security
+
+Zero trust (NIST SP 800-207) is applied **at the application level**, plus one rule specific to AI apps: spreadsheet content and AI answers are untrusted input too. Each application-level control below is covered by automated tests. The container settings live in [`compose.yaml`](compose.yaml) and the [`Dockerfile`](docker/php/Dockerfile).
+
+| Threat | Control |
+|---|---|
+| **Unauthenticated access** | Every page and endpoint except login requires a session or token. A test walks every registered route, so a new route that forgets protection fails the build. |
+| **Prompt injection from spreadsheet text** | Data goes in a separate `<data>` block with `<` and `>` escaped, so spreadsheet text cannot close the block. The prompts tell the model to treat it as data, and strict schemas allow only three levels. |
+| **XSS through AI output** | Blade escaping, `textContent` in JavaScript, and a Content-Security-Policy that allows only same-origin scripts with a per-request nonce. |
+| **Malicious uploads** | Only `.xlsx`, at most 2 MB and 2,000 rows. A zip-bomb check reads the uncompressed size, formula cells are rejected, IDs may contain only safe characters, and the uploaded file is deleted after processing. |
+| **Formula injection in exports** | Excel cells are written as text, with a quote prefix on risky values. |
+| **Brute force and AI cost abuse** | Login limits per email and IP and per IP. Starting an analysis is limited to 3 times a minute, with a lock so only one run is active. |
+| **Leaked secrets or data** | The API key lives only in `.env`, never in logs, errors or the database. Employee names are never sent to the AI, and OpenRouter requests deny data collection. |
+| **Excess privilege** | Mobile tokens can only read, expire and can be revoked. Containers run as a non-root user, and the port is bound to `127.0.0.1`. |
+| **Repudiation** | A security log records logins, failed and locked logins, imports, analysis runs, exports, and token creation and revocation. |
+
+**Left out on purpose:** local HTTPS (self-signed certificates get in the way of local and emulator use; production needs HTTPS in front of the app), certificate pinning in Flutter, and two-factor authentication or roles, because there is a single demo user.
+
+## Tests
+
+| Suite | Tests | Covers |
+|---|---|---|
+| Laravel (PHPUnit) | 231 | FTE formula against reference numbers; import, malicious files and cross-file conflicts; AI client, validators, retry, cache and circuit breaker; the full analysis flow with a fake AI that answers according to the request; every page, export and API endpoint; security controls. |
+| Flutter | 18 | API client, token storage, screen flows against a fake server, and shared wording and number formats with the website. `flutter analyze` reports no issues. |
+
+The tests **never** call the real AI API: every call is faked with `Http::fake`, so running them costs nothing.
+
+```bash
+docker compose exec app php artisan test
+cd mobile && flutter test && flutter analyze
+```
+
+---
+
+## Run it locally
+
+**Requirements:** Docker Desktop with Docker Compose. You don't need PHP, Composer or Node on your machine, because everything runs in containers. An AI API key is **not** needed to try the app.
+
+From the project root:
 
 ```bash
 docker compose build
@@ -30,291 +233,71 @@ docker compose run --rm node run build
 docker compose up -d app worker
 ```
 
-Tunggu beberapa detik sampai server siap, lalu buka http://localhost:8000 dan masuk dengan akun demo:
+Wait a few seconds for the server to start, open http://localhost:8000 and sign in with the local demo account created by the seeder:
 
 | Email | Password |
 |---|---|
 | `demo@ptabc.test` | `Demo#2026!` |
 
-Akun demo hanya dibuat di lingkungan lokal (`APP_ENV=local`).
+The seeder does not create this account when `APP_ENV=production`. All configuration lives in [`web/.env.example`](web/.env.example).
 
-**Langkah mencoba dari nol sampai hasil AI:**
+**From an empty database to AI results:**
 
-1. **Impor:** buka menu **Impor data**, lalu klik **Gunakan dataset contoh** (60 aktivitas, 20 karyawan, 4 departemen).
-2. **Analisis AI:** buka menu **Analisis AI**, lalu klik **Jalankan analisis AI** (tombol yang sama juga ada di dashboard). Progres diperbarui otomatis sampai "Selesai".
-3. Lihat hasil di **Aktivitas**, **Grup**, **Departemen**, dan **Karyawan**.
-4. Unduh `results.json`, Excel, dan PDF dari menu **Ekspor laporan**.
+1. **Import:** open **Impor data** and click **Gunakan dataset contoh** (use the sample dataset: 60 activities, 20 employees, 4 departments).
+2. **Analyse:** open **Analisis AI** and click **Jalankan analisis AI** (the same button is on the dashboard). Progress updates on its own until it shows "Selesai" (done).
+3. Browse **Aktivitas**, **Grup**, **Departemen** and **Karyawan** (activities, groups, departments, employees).
+4. Download `results.json`, Excel and PDF from **Ekspor laporan** (export reports).
 
-**Hasil AI tanpa API key.** Jawaban AI dari run asli (model `deepseek/deepseek-v4.1-flash-1017`, 13 November 2026) disertakan sebagai snapshot cache di `web/database/data/ai-cache-snapshot.json` dan dimuat oleh seeder. Setelah dataset contoh diimpor, tombol analisis mengambil semua jawaban dari cache: 0 panggilan API, tanpa biaya, dan tanpa key. Ini sekaligus menunjukkan cache bekerja.
+**AI results without an API key.** The answers from a real run (model `deepseek/deepseek-v4.1-flash-1017`, 13 November 2026) ship as a cache snapshot in [`ai-cache-snapshot.json`](web/database/data/ai-cache-snapshot.json), which the seeder loads. After the sample dataset is imported, the analysis takes every answer from the cache: 0 API calls, no cost, no key. This also shows that the cache works.
 
----
+### Using your own API key (optional)
 
-## Memakai API key sendiri (opsional)
-
-1. Isi `OPENROUTER_API_KEY=...` di `web/.env`, lalu jalankan `docker compose restart app worker`. Server web dan worker membaca `.env` hanya saat mulai.
-2. Untuk menganalisis ulang dari nol, kosongkan dulu cache-nya:
+1. Set `OPENROUTER_API_KEY=...` in `web/.env`, then run `docker compose restart app worker`. The web server and the worker read `.env` only at startup.
+2. To analyse from scratch, clear the cache first:
    ```bash
    docker compose exec app php artisan tinker --execute "App\Models\AiCacheEntry::query()->delete();"
    ```
-3. Satu run penuh untuk dataset contoh terdiri dari 56 panggilan dan biayanya sekitar **US$0,02**.
-4. Analisis juga bisa dijalankan dari terminal, tanpa worker: `docker compose exec app php artisan workload:analyze`.
-5. **Demo retry:** isi `AI_SIMULATE_FAILURE_RATE=0.3` di `web/.env`, lalu restart worker. Sekitar 30% panggilan akan pura-pura gagal sementara, sehingga retry terlihat. Simulasi hanya berlaku untuk panggilan API, jadi kosongkan cache dulu.
+3. A full run on the sample dataset is 56 calls (1 grouping, 30 group ratings, 25 conclusions). The recorded run used about 52,000 input and 15,000 output tokens.
+4. You can also run the analysis from the terminal, without the worker: `docker compose exec app php artisan workload:analyze`.
+5. **Retry demo:** set `AI_SIMULATE_FAILURE_RATE=0.3` in `web/.env` and restart the worker. About 30% of calls then fail on purpose with a transient error, so the retries become visible. The simulation applies only to real API calls, so clear the cache first.
 
----
+Other commands: `workload:evaluate` (accuracy against the reference labels), `workload:export-results` (writes `results.json` to `web/storage/app/private/exports/`) and `workload:export-ai-cache` (writes a new cache snapshot).
 
-## Fitur
+## Known limitations
 
-| Kebutuhan | Di aplikasi |
-|---|---|
-| 1. Login | Login dengan batas percobaan, pesan error umum, dan sesi baru setiap login. Akun demo tercantum di atas. |
-| 2. Import Excel | Halaman **Impor data**: unggah `.xlsx` atau gunakan dataset contoh. Impor bersifat semua-atau-tidak-sama-sekali, dengan pesan error per baris. Dua cara impor: **Gabungkan** (bentrok ID dengan data lama ditolak) atau **Ganti semua data** (dengan konfirmasi). Lihat [Impor beberapa file](#impor-beberapa-file). |
-| 3. Analisis AI | Level, alasan, dan rekomendasi per aktivitas, di halaman **Aktivitas** dan detailnya. Menu **Analisis AI** menjelaskan tiga tahap kerjanya dan menampilkan status serta riwayat analisis. |
-| 4. Kesimpulan AI | Ringkasan dan prioritas per karyawan, per departemen, dan untuk perusahaan, dengan estimasi pengurangan FTE yang dihitung sistem. |
-| 5. Dashboard | Total FTE, potensi penghematan, grafik perbandingan departemen, sebaran level, grup prioritas, dan detail aktivitas. |
-| 6. Grouping | Halaman **Grup**: aktivitas serupa lintas karyawan dan departemen, beserta total FTE, penghematan, dan tanda konsistensi level. |
-| 7. Export | `results.json`, laporan Excel (4 sheet), dan laporan PDF. |
-| Nilai plus: Flutter | Aplikasi Android di folder `mobile/` (lihat [`mobile/README.md`](mobile/README.md)), memakai API v1 hanya-baca dengan token Sanctum. Lihat [API](#api-untuk-aplikasi-flutter). |
+- **Grouping uses one AI call for all activities.** That is tested with 60 activities. With hundreds or more, the answer may exceed the model's output limit; the run then stops with a clear message.
+- **The web server and worker read code and `.env` only at startup.** After changing PHP code, views or `.env`, run `docker compose restart app worker`. This is deliberate: on Windows every file check through the Docker mount is slow, so the server uses OPcache without revalidation, cached config and compiled views. Details are in [`docker/php/serve.sh`](docker/php/serve.sh).
+- **Changing model settings** such as reasoning mode or `seed` does not invalidate the cache. Clear it to re-analyse.
+- **A change in letter case or spacing** in a name or description still triggers a new AI call, even though the previous rating is kept.
+- **Only `.xlsx` files** are supported, with a single demo user and no roles.
+- **IDs are case-sensitive:** `act-0001` and `ACT-0001` are two different activities, so `results.json` uses IDs exactly as they appear in the file.
+- **After "replace all data", department IDs change,** so old links such as `/departments/3` must be reopened from the list. Activities, employees and groups use codes, so their links stay valid.
 
-Semua daftar (Aktivitas, Grup, Departemen, Karyawan, dan Log keamanan) bisa diurutkan dengan mengeklik judul kolom. Kecuali Departemen, daftar juga bisa dicari atau difilter dan dibagi per halaman (25 baris, diatur di `workload.lists.per_page`).
-
-ERD database ada di [`docs/erd/erd.png`](docs/erd/erd.png). Sumber Mermaid-nya ada di `docs/erd/erd.mmd`.
-
----
-
-## Pendekatan
-
-### Alur
+## Project structure
 
 ```
-Excel ──► impor + validasi ──► hitung FTE ............................ program
-      ──► Tahap A  grouping: kelompokkan aktivitas serupa (1 panggilan) ... AI
-      ──► Tahap B  penilaian per grup: level, alasan, rekomendasi ........ AI
-      ──► hitung penghematan FTE ...................................... program
-      ──► Tahap C  kesimpulan per karyawan, departemen, perusahaan ...... AI (narasi) + program (angka)
-      ──► dashboard, export PDF/Excel, results.json, API
+compose.yaml, docker/       Docker setup (PHP 8.4, non-root user, queue worker, fast dev server in serve.sh)
+web/                        Laravel 13 application
+  app/Services/Ai/          OpenRouter client, gateway (cache + retry), answer validators
+  app/Services/Analysis/    Three-stage runner, conclusion facts, run starter
+  app/Services/Import/      .xlsx reader, validator, importer
+  app/Services/Workload/    FTE calculator
+  app/Services/Reporting/   Totals, results.json, Excel, PDF
+  resources/prompts/        AI prompts and their JSON Schemas
+  database/data/            Sample dataset, reference labels, AI cache snapshot
+  tests/                    PHPUnit tests
+mobile/                     Flutter (Android) app that reads the Laravel API
+docs/erd/                   Database ERD (PNG and Mermaid source)
+docs/dataset/               Sample dataset and reference labels
+docs/screenshots/           Screenshots used in this README
 ```
 
-Analisis berjalan di **worker** (queue database), jadi website tetap bisa dipakai selama analisis berlangsung. Hanya satu run yang boleh aktif dalam satu waktu.
+- **ERD:** [`docs/erd/erd.png`](docs/erd/erd.png), with its Mermaid source in [`docs/erd/erd.mmd`](docs/erd/erd.mmd).
+- **Sample dataset:** [`workload_assessment_dataset.xlsx`](docs/dataset/workload_assessment_dataset.xlsx), 60 activities from 20 fictional employees in Finance, Sales, Purchasing and HR. The app's copy is in [`web/database/data/`](web/database/data/).
 
-**Kenapa analisis tidak berjalan otomatis saat impor?** Tahap A mengelompokkan aktivitas serupa dari **seluruh data sekaligus**. Kalau AI dijalankan per file, aktivitas serupa yang ada di file berbeda tidak akan pernah masuk satu grup, dan setiap file memicu run berbayar sendiri. Karena itu impor dan analisis dipisah: impor semua file lebih dulu, lalu jalankan analisis sekali dari menu **Analisis AI**.
+## Author
 
-### Impor beberapa file
+**Obietama Ilham Rafsanjani**
 
-| Cara | Yang terjadi |
-|---|---|
-| **Gabungkan** (bawaan) | `activity_id` baru ditambahkan, dan yang sudah ada diperbarui (kalau nama atau deskripsinya berubah, aktivitas itu dinilai ulang). Data lain tetap. Beda huruf besar/kecil atau spasi pada nama karyawan dan departemen dianggap sama, dan data yang tersimpan tidak diubah. Impor **ditolak seluruhnya** kalau sebuah `activity_id` sudah dipakai karyawan lain, atau `employee_id` sudah terdaftar dengan nama atau departemen lain. Pesannya menyebut baris dan pemilik lamanya, jadi tidak ada data yang tertimpa diam-diam. Ini sesuai aturan "activity_id unik sesuai dataset". |
-| **Ganti semua data** (wajib dikonfirmasi) | Aktivitas, karyawan, departemen, hasil analisis, grup, dan kesimpulan dihapus, lalu diganti isi file, dalam **satu transaksi**. Kalau file gagal divalidasi, data lama utuh. Riwayat impor, riwayat analisis, log keamanan, dan **cache AI** tetap disimpan, jadi data yang sama tidak dianalisis dan dibayar ulang. |
-
-- **Dataset contoh** tidak pernah dicampur dengan data lain. Kalau sudah ada data, dataset contoh menggantikannya setelah dikonfirmasi.
-- **Selama analisis AI berjalan, impor ditolak.** Impor dan tombol analisis memakai kunci yang sama, jadi analisis juga tidak bisa dimulai di tengah impor.
-
-### Rumus FTE
-
-```
-menit_per_tahun      = volume × duration_minutes × periode_per_tahun
-                       (daily = 250 hari, weekly = 50 minggu, monthly = 12 bulan)
-FTE                  = menit_per_tahun ÷ 120.000     (250 hari kerja × 480 menit)
-estimated_fte_saving = FTE × persentase_penghematan[level]
-```
-
-Contoh ACT-0001: 7 invoice × 10 menit per hari × 250 hari = 17.500 menit per tahun. 17.500 ÷ 120.000 = **0,1458 FTE**. Levelnya high, jadi penghematannya 0,1458 × 70% = **0,1021 FTE**.
-
-Angka disimpan tanpa pembulatan dan baru dibulatkan 4 desimal saat ditampilkan atau diekspor. Total dihitung dari angka yang belum dibulatkan. Penghematan dihitung saat dibaca dan tidak disimpan, jadi selalu mengikuti volume dan level terbaru. Asumsinya bisa diubah di `web/config/workload.php`.
-
-### Kriteria high, medium, low dan asumsi pengurangan FTE
-
-| Level | Ciri utama | Contoh solusi | Pengurangan FTE |
-|---|---|---|---|
-| **High** | Berulang, aturannya jelas, datanya terstruktur atau bisa didigitalkan, hampir tanpa keputusan manusia. | RPA, OCR, integrasi sistem, laporan otomatis, chatbot berbasis data. | **70%** |
-| **Medium** | Sebagian langkah bisa otomatis, tetapi masih perlu pemeriksaan, penanganan pengecualian, atau persetujuan manusia. | AI menyiapkan draf atau rekomendasi, alur persetujuan digital. | **40%** |
-| **Low** | Inti pekerjaannya pertimbangan, negosiasi, empati, hubungan, kreativitas, atau kehadiran fisik. | Alat bantu kecil, seperti penjadwalan atau notulen otomatis. | **10%** |
-
-Persentase sengaja tidak 100% atau 0%. Otomasi level high tetap menyisakan pengawasan dan penanganan pengecualian. Pekerjaan level low pun masih bisa dibantu alat kecil.
-
-### Model AI
-
-- **Layanan:** OpenRouter, dengan model **`deepseek/deepseek-v4.1-flash-1017`** (versi dikunci). Model ini dipilih karena mendukung *structured output* (JSON Schema), `seed`, dan `temperature`, serta cepat dan murah: sekitar 3 detik per panggilan, sekitar US$0,02 per run penuh.
-- **Setiap permintaan memakai:**
-  - `response_format` bertipe `json_schema` dengan `strict: true`;
-  - `temperature` 0 dan `seed` tetap;
-  - mode "berpikir" dimatikan, supaya cepat dan hemat;
-  - `provider.require_parameters: true`, jadi hanya penyedia yang mendukung semua pengaturan itu yang dipakai;
-  - `provider.data_collection: "deny"`, jadi hanya penyedia yang tidak menyimpan atau memakai data kita untuk melatih model.
-- **Prompt di file terpisah:** `web/resources/prompts/grouping.md`, `analysis.md`, dan `conclusion.md`, dengan "formulir" jawabannya di `web/resources/prompts/schemas/*.json`. **Versi prompt** adalah 12 karakter pertama sha256 dari isi prompt dan schema. Mengubah prompt otomatis membuat versi baru, dan jawaban lama di cache tidak dipakai lagi.
-
-### Validasi, retry, dan cache
-
-**Jawaban AI selalu divalidasi program sebelum dipakai:**
-- setiap aktivitas masuk tepat satu grup dan dinilai tepat sekali, tanpa kode asing;
-- level hanya high, medium, atau low;
-- panjang alasan dan rekomendasi masuk akal;
-- prioritas hanya boleh berisi kode yang diberikan;
-- ringkasan kesimpulan tidak boleh berisi angka, karena angka milik program.
-
-Jawaban yang tidak valid diminta ulang, paling banyak 2 kali, dengan menyebutkan kesalahannya. Ini benar-benar terjadi pada run asli: satu jawaban penilaian ditolak validator, lalu diperbaiki AI.
-
-**Gangguan sementara** (koneksi, 408, 429, 5xx) dicoba lagi 3 kali dengan jeda 10, 30, lalu 60 detik, dan header `Retry-After` dipatuhi. **Gagal permanen** (key salah, kredit habis, model tidak ada) tidak dicoba lagi.
-
-**Pemutus.** Kalau gagalnya berlaku untuk semua panggilan, atau 3 langkah gagal berturut-turut, sisa langkah dihentikan supaya pengguna tidak menunggu lama. Kegagalan satu grup (misalnya ditolak moderasi) tidak menghentikan grup lain.
-
-**Cache.** Kuncinya adalah sha256 dari tahap, model, versi prompt, dan data. Hanya jawaban valid yang disimpan, dan isi cache divalidasi ulang sebelum dipakai. Akibatnya:
-
-| Kejadian | Panggilan AI |
-|---|---|
-| Analisis ulang tanpa perubahan | 0 |
-| Volume satu aktivitas berubah | penilaian 0; hanya kesimpulan yang angkanya berubah |
-| Deskripsi satu aktivitas berubah | grouping, grup yang terkena, dan kesimpulan yang terkena |
-
-### Konsistensi untuk aktivitas serupa
-
-1. Grouping dilakukan dalam satu panggilan, jadi AI melihat semua aktivitas sekaligus.
-2. Penilaian dilakukan per grup, jadi aktivitas serupa dinilai bersama dalam satu jawaban.
-3. `temperature` 0, `seed` tetap, versi model dikunci, dan cache dipakai.
-4. Grup yang anggotanya mendapat level berbeda diberi tanda "level seragam: tidak" di halaman Grup.
-
-### Hasil evaluasi terhadap label acuan
-
-Perintah `docker compose exec app php artisan workload:evaluate` membandingkan hasil AI dengan label acuan dataset contoh (`web/database/data/label-acuan.json`): level dan grup yang kami susun sendiri untuk mengukur akurasi. Hasil run asli:
-
-| Ukuran | Hasil |
-|---|---|
-| Level yang cocok | 47 dari 60 (78,3%) |
-| Grup kembar ditemukan utuh | 9 dari 13 |
-| Jumlah grup AI / label acuan | 30 / 32 |
-
-Selisih level hampir semuanya di batas medium/high. AI menilai pengarsipan dan email rutin sebagai high, sedangkan label acuan menilainya medium.
-
-Empat grup kembar yang dipecah AI punya solusi otomasi yang berbeda, dan itu sesuai aturan grouping di prompt:
-- email keluar terjadwal dipisah dari menjawab pertanyaan masuk;
-- presentasi ke direksi dan pelanggan dipisah dari sosialisasi kebijakan;
-- reimbursement dan diskon dipisah dari limit kredit;
-- kunjungan toko dipisah dari audit pabrik supplier.
-
----
-
-## results.json
-
-- **Format sesuai spesifikasi:** `{"activities": [...]}`, dengan field `activity_id`, `automation_level`, `reason`, `recommendation`, `group_id`, `fte`, `estimated_fte_saving`, dan `status`.
-- **Isi:** semua aktivitas, diurutkan menurut `activity_id`. `fte` dan `estimated_fte_saving` berupa angka yang dihitung program dan dibulatkan 4 desimal.
-- **Aktivitas yang belum berhasil dianalisis** (`failed` atau `pending`): field hasil AI dan `estimated_fte_saving` bernilai `null`. `group_id` tetap terisi kalau grouping sudah berhasil.
-- **Cara membuat:** melalui tombol di menu **Ekspor laporan**, atau perintah `docker compose exec app php artisan workload:export-results`. Salinannya disimpan di `web/storage/app/private/exports/results.json`. File ini selalu dibuat aplikasi, tidak pernah ditulis manual.
-
-## Export Excel dan PDF
-
-- **Excel** berisi sheet Aktivitas, Grup, Karyawan, dan Departemen, termasuk kesimpulan dan prioritas. Semua teks ditulis sebagai teks. Teks yang diawali `=`, `+`, `-`, atau `@` diberi *quote prefix*, jadi tidak pernah dijalankan sebagai rumus (aman dari *formula injection*).
-- **PDF** berisi:
-  - ringkasan dan kesimpulan perusahaan;
-  - perbandingan departemen dalam bentuk grafik batang;
-  - grup prioritas;
-  - kesimpulan per departemen;
-  - tabel karyawan;
-  - lampiran aktivitas, paling banyak 300 baris supaya tetap ringan. Daftar lengkap ada di Excel.
-
-  Pembuat PDF tidak bisa mengambil URL luar, menjalankan PHP atau JavaScript, maupun membaca file di luar folder template.
-
----
-
-## API untuk aplikasi Flutter
-
-Semua endpoint ada di bawah `/api/v1` dan selalu menjawab dalam JSON.
-
-| Endpoint | Keterangan |
-|---|---|
-| `POST /login` | `email`, `password`, `device_name` (opsional). Memberi token **hanya-baca** (ability `read`) yang berlaku **8 jam**. |
-| `POST /logout` | Mencabut token yang sedang dipakai. |
-| `GET /me` | Nama dan email. |
-| `GET /dashboard` | Total, sebaran level, perbandingan departemen, grup teratas, kesimpulan perusahaan, run terakhir. |
-| `GET /activities` | Filter `department`, `level`, `status`, `group`, `q`; halaman `per_page` maksimal 50. |
-| `GET /activities/{code}` | Detail, termasuk alasan, rekomendasi, model, dan versi prompt. |
-| `GET /groups`, `GET /groups/{code}` | Daftar grup, dan detailnya beserta anggota. |
-| `GET /departments`, `GET /departments/{id}` | Angka, kesimpulan, prioritas, dan karyawan. |
-| `GET /employees`, `GET /employees/{code}` | Angka, kesimpulan, prioritas, dan aktivitas. |
-
-- Tidak ada endpoint untuk impor, analisis, atau export; semua itu hanya lewat website.
-- Login dibatasi 5 percobaan per email+IP.
-- Error berbentuk JSON dengan pesan umum, tanpa nama kelas atau detail internal.
-
----
-
-## Keamanan
-
-Prinsip *zero trust* (NIST SP 800-207) diterapkan **di tingkat aplikasi**, ditambah satu hal khusus untuk aplikasi AI: isi Excel dan jawaban AI juga dianggap tidak tepercaya. Setiap klaim di bawah dibuktikan oleh tes otomatis.
-
-| Prinsip | Penerapan |
-|---|---|
-| **Selalu verifikasi** | Semua halaman dan endpoint wajib login atau token, kecuali halaman login. Tes otomatis memeriksa setiap route, jadi route baru yang lupa dilindungi langsung ketahuan. Token API dicek izin dan masa berlakunya di setiap permintaan. |
-| **Hak akses minimum** | Token Flutter hanya bisa membaca. Container berjalan sebagai user biasa, dan port hanya terbuka untuk `127.0.0.1`. Route SPA bawaan Sanctum yang tidak dipakai dimatikan. |
-| **Anggap sudah dibobol** | Rahasia hanya ada di `.env`, yang tidak pernah di-commit. Token punya masa berlaku dan bisa dicabut. Log keamanan mencatat siapa melakukan apa. Data yang dikirim ke AI seminimal mungkin: nama karyawan tidak pernah dikirim. |
-| **Jangan percaya data maupun AI** | Impor divalidasi ketat. Jawaban AI wajib mengikuti schema dan divalidasi ulang, termasuk jawaban yang diambil dari cache. Semua teks di-escape saat ditampilkan, dan rumus dinetralkan saat export. |
-
-**Ancaman dan penangkalnya:**
-
-| Ancaman | Penangkal |
-|---|---|
-| **Prompt injection dari isi Excel** | Data dikirim dalam blok `<data>` yang terpisah dari instruksi, dengan tanda `<` dan `>` di-escape, sehingga teks Excel tidak bisa menutup blok data. Schema strict dan level hanya boleh tiga nilai. |
-| **XSS lewat jawaban AI** | Escaping Blade, `textContent` di JavaScript, dan Content-Security-Policy yang hanya mengizinkan script dari server sendiri dengan nonce. |
-| **File berbahaya** | Hanya `.xlsx`, maksimal 2 MB dan 2.000 baris. Zip bomb dicek dari ukuran setelah dibuka. Sel berisi rumus ditolak, dan ID hanya boleh berisi karakter aman. File unggahan langsung dihapus setelah diproses. |
-| **Brute force dan penyalahgunaan biaya AI** | Batas login per email+IP dan per IP. Tombol analisis maksimal 3 kali per menit, dengan kunci supaya hanya ada satu run aktif. Setiap fitur punya penghitung batas sendiri. |
-| **API key bocor** | Key tidak pernah masuk log, pesan error, maupun database. ZIP dibuat dengan `git archive`, jadi `.env` tidak ikut. |
-| **Kebocoran informasi lewat error** | `APP_DEBUG=false` sebagai bawaan, dan pesan error dibuat umum. |
-
-**Yang sengaja tidak dilakukan:**
-- **HTTPS lokal**, karena sertifikat buatan sendiri merepotkan pemakaian lokal dan emulator. Untuk produksi, wajib pasang HTTPS di depan aplikasi.
-- **Certificate pinning di Flutter**, karena berlebihan untuk aplikasi demo tanpa server publik.
-- **Autentikasi dua faktor dan pembagian peran**, karena hanya ada satu pengguna demo.
-
-Audit dependensi sebelum pengumpulan: `composer audit` tidak menemukan advisori, dan `npm audit` menemukan 0 kerentanan.
-
----
-
-## Pengujian
-
-```bash
-docker compose exec app php artisan test
-```
-
-Ada 231 tes otomatis, mencakup:
-- rumus FTE dengan angka acuan;
-- impor, file berbahaya, dan bentrok data antar-file;
-- klien AI, validator, retry, cache, dan pemutus;
-- alur analisis lengkap dengan AI palsu yang menjawab sesuai isi permintaan;
-- semua halaman (termasuk cari, filter, urutan, dan halaman), ekspor, dan API;
-- tes keamanan.
-
-Tes **tidak pernah** memanggil API AI sungguhan, karena semua panggilan dipalsukan (`Http::fake`), jadi aman dari biaya.
-
-Aplikasi Flutter punya 18 tes sendiri (klien API, penyimpanan token, alur layar dengan server palsu, serta istilah dan format angka yang sama dengan website). Semuanya lulus di Flutter 3.50, dan `flutter analyze` tidak menemukan masalah. APK-nya juga sudah dicoba di emulator Android 16 (lihat `mobile/README.md`):
-
-```bash
-cd mobile && flutter test && flutter analyze
-```
-
----
-
-## Batasan yang diketahui
-
-- **Grouping memakai satu panggilan AI untuk semua aktivitas.** Sudah teruji untuk 60 aktivitas. Untuk ratusan aktivitas atau lebih, jawaban AI bisa melebihi batas panjang. Kalau itu terjadi, run berhenti dengan pesan yang jelas.
-- **Server web dan worker membaca kode dan `.env` hanya saat mulai.** Setelah mengubah kode PHP, view, atau `.env`, jalankan `docker compose restart app worker`, lalu tunggu beberapa detik sampai server siap. Ini sengaja: folder kode di-mount dari komputer, dan di Windows setiap akses file lewat mount itu lambat (sekitar 4 ms per cek). Karena itu server memakai OPcache tanpa cek ulang file, cache konfigurasi, dan view hasil kompilasi di folder Linux, dengan beberapa proses sekaligus. Hasilnya, halaman terbuka dalam 0,1–0,3 detik, bukan 2–5 detik. Rinciannya ada di `docker/php/serve.sh`. Tes dan perintah artisan tidak terpengaruh.
-- **Mengubah pengaturan model** (misalnya mode berpikir atau `seed`) tidak membuat cache basi. Kosongkan cache untuk menganalisis ulang.
-- **Mengubah huruf besar/kecil atau spasi** pada nama atau deskripsi tetap memicu panggilan AI baru, walaupun penilaian lamanya dipertahankan.
-- **Hanya file `.xlsx`** yang didukung, dengan satu pengguna demo tanpa pembagian peran.
-- **ID membedakan huruf besar/kecil.** `act-0001` dan `ACT-0001` dianggap dua aktivitas berbeda. ID sengaja tidak diubah, supaya `results.json` memakai ID persis seperti di file.
-- **Setelah "Ganti semua data", ID departemen berubah.** Tautan lama seperti `/departments/3` atau layar aplikasi HP yang masih terbuka perlu dimuat ulang dari daftar. Aktivitas, karyawan, dan grup memakai kode, jadi tautannya tetap.
-
----
-
-## Struktur folder
-
-```
-compose.yaml, docker/       Docker (PHP 8.4, user non-root, worker queue, server cepat di serve.sh)
-web/                        Aplikasi Laravel 13
-  app/Services/Ai/          Klien OpenRouter, gateway (cache + retry), validator jawaban
-  app/Services/Analysis/    Runner tiga tahap, fakta kesimpulan, starter run
-  app/Services/Import/      Pembaca .xlsx, validator, importer
-  app/Services/Reporting/   Rekap angka, results.json, Excel, PDF
-  resources/prompts/        Prompt AI dan JSON Schema-nya
-  database/data/            Dataset Excel (workload_assessment_dataset.xlsx), label acuan, snapshot jawaban AI
-  tests/                    231 tes otomatis
-mobile/                     Aplikasi Flutter (Android) yang membaca API Laravel; cara menjalankan di mobile/README.md
-docs/erd/                   ERD (PNG dan Mermaid)
-```
+- GitHub: [github.com/obietamawork](https://github.com/obietamawork)
+- LinkedIn: [linkedin.com/in/obietama-ilham-rafsanjani-53bba31b8](https://www.linkedin.com/in/obietama-ilham-rafsanjani-53bba31b8)
